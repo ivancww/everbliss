@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
-const sourcePaths = ["index.html", "manifest.webmanifest", "release.json", "src", "assets"];
+const sourcePaths = ["index.html", "manifest.webmanifest", "release.json", "recruit-return.js", "src", "assets"];
 await fs.rm(dist, { recursive: true, force: true });
 await fs.mkdir(dist, { recursive: true });
 for (const item of sourcePaths) await fs.cp(path.join(root, item), path.join(dist, item), { recursive: true });
