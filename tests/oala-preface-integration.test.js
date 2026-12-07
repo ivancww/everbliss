@@ -42,3 +42,28 @@ test('manual/ideal OALA modes remain usable with one shared premium and age-link
  assert.match(results,/oalaCard\('投保年金後'/);
  assert.match(results,/allowanceIllustration\(r\)/);
 });
+
+test('OALA and retirement cashflow maintain separate age fields and state sources',()=>{
+ const preface=section('renderJourneyOalaPreface','renderConcern');
+ const income=section('renderIncome','currentReserveSummary');
+ const plan=section('renderPlan','getDisplayFxRate');
+ assert.match(preface,/id="oala-age" data-oala="age"/);
+ assert.match(preface,/min="65" max="75"/);
+ assert.match(income,/id="issueAge"/);
+ assert.match(plan,/id="issueAge"/);
+ assert.match(source,/function getOalaIssueAge\(\)/);
+ assert.match(source,/issueAge:getOalaIssueAge\(\)/);
+ assert.match(source,/function getCalc\(\)[\s\S]*?issueAge:n\(state.issueAge\)/);
+});
+test('all OALA premium ranges and OALA assessments use their own age',()=>{
+ const range=section('renderIntegratedOalaRange','renderIntegratedOalaInputs');
+ const result=section('renderJourneyOalaComparison','renderResult');
+ const standalone=section('oalaCurrent','oalaCard');
+ const ideal=section('idealInput','renderIdeal');
+ assert.match(range,/issueAge:getOalaIssueAge\(\)/);
+ assert.match(result,/issueAge:getOalaIssueAge\(\)/);
+ assert.match(standalone,/issueAge:getOalaIssueAge\(\)/);
+ assert.match(ideal,/issueAge:getOalaIssueAge\(\)/);
+ assert.doesNotMatch(result,/issueAge:state\.issueAge/);
+ assert.match(source,/if\(state\.oala\?\.includedInJourney===true&&!Number\.isFinite\(getOalaIssueAge\(\)\)\)/);
+});
