@@ -67,3 +67,15 @@ test('all OALA premium ranges and OALA assessments use their own age',()=>{
  assert.doesNotMatch(result,/issueAge:state\.issueAge/);
  assert.match(source,/if\(state\.oala\?\.includedInJourney===true&&!Number\.isFinite\(getOalaIssueAge\(\)\)\)/);
 });
+
+test('numeric OALA age bypasses text-caret formatting while money OALA fields retain formatting',()=>{
+ assert.match(source,/el\.type==="number"\|\|el\.selectionStart!==el\.selectionEnd/);
+ assert.match(source,/input\[data-oala\]:not\(\[type=number\]\)/);
+ assert.match(source,/state\.oala\[el\.dataset\.oala\]/);
+});
+test('independent OALA year is bounded by its own age-100 schedule and explained',()=>{
+ const comparison=section('renderJourneyOalaComparison','renderResult');
+ assert.match(comparison,/Math\.min\(requestedYear,100-getOalaIssueAge\(\)\)/);
+ assert.match(comparison,/adjustedYear\?/);
+ assert.match(comparison,/兩者並非同一年齡或相同保單情境/);
+});
