@@ -65,3 +65,18 @@ test('OALA comparison never invents minimum if finance/annuity eligibility does 
  assert.equal(r.annuity,null);
  assert.equal(r.bank.exhausted,true);
 });
+
+test('legacy OALA route cannot bypass the introduction to select manual premium',()=>{
+ assert.match(source,/oala:renderOalaIntro,oalaIntro:renderOalaIntro/);
+});
+test('feasible minimum uses official premium with independent OALA cash runway',()=>{
+ const r=minimumOalaScenario({age:65,household:'single',assets:800000,income:0,monthlySpending:10000,bankAnnualInterestPct:0,gender:'F',mode:'immediate',fx:7.8});
+ assert.equal(r.available,true);
+ assert.equal(r.minimalAvailable,true);
+ assert.equal(r.minimum,385000);
+ assert.equal(r.after,415000);
+ assert.equal(r.assessment.after.assets,415000);
+ assert.ok(r.bank.available);
+ assert.ok(r.annuity.available);
+ assert.equal(r.issueAge,65);
+});
