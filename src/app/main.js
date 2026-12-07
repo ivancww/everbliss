@@ -103,7 +103,6 @@ function renderAssetRunwayComparison(includeAnnuity=true){
  const fmt=months=>formatRunway(months,maxMonths);
  const monthlyGap=Math.max(0,expenses-stable);
  const depletionMessage=runwayAfterDepletionMessage(bank,monthlyGap,issueAge);
- const annuityRemainingGap=validAnnuity?Math.max(0,expenses-stable-Number(policy?.schedule?.find(row=>row.annualGuaranteedIncome>0)?.annualGuaranteedIncome??0)*Number(fx)/12):null;
 
  return `<section class="panel asset-runway-comparison"><h3>現有資產可維持多久？</h3><p><strong>如果有一日用完，之後靠咩生活？</strong></p><p>按每月支出 ${hkd(expenses)}、已有穩定收入 ${hkd(stable)}、銀行年利率 ${html(annualRate)}% 假設計算。</p><div class="oala-comparison"><div class="panel"><h3>只靠現有資產＋銀行利息</h3><strong>${fmt(bank)}</strong><p>起始銀行資產 ${hkd(assets)}</p></div>${includeAnnuity?`<div class="panel"><h3>安排 EverBliss 年金後</h3><strong>${annuity?fmt(annuity):'未有有效年金情境'}</strong><p>${annuity?`可用銀行資產 ${hkd(assets-premium)}；每年按保證年金收入抵銷部分生活支出。`:'年金保費不可超過現有資產，亦需有效的保單情境及匯率。'}</p></div>`:''}</div><div class="callout form-note" aria-live="polite"><strong>如果呢筆資產用完，咁點算？</strong><p>${depletionMessage}</p>${includeAnnuity&&annuity?.available?`<p><strong>年金安排後：</strong>${annuity.exhausted?`銀行資產仍可能於約${Math.floor(issueAge+annuity.months/12)}歲用完；但保證年金收入在保單有效及支付期內仍可按條款繼續發放。若年金及其他收入少於生活費，餘下差額仍須另外安排。`:annuity.noShortfall?'保證年金與已有收入在這個假設下足夠支付生活費，銀行資產暫不需要用作補貼。':'比較期內銀行資產未耗盡，但仍須留意通脹及利率變化。'}</p>`:''}</div><small>此為名義現金流對比：銀行年利率維持固定、按月複利，月底提取不足支出的金額；未計通脹、稅費或利率變化。年金只使用保證每月入息，不計非保證收入、退保或身故價值；最長只模擬至100歲。結果並非銀行利率或資產年期保證。</small></section>`;
 }
