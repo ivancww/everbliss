@@ -60,6 +60,9 @@
 /* EverBliss v0.4.16: balanced OALA outcome and independently scrollable age income strip */
 .oala-minimum-panel .result-hero{padding:22px 26px;margin:14px 0 18px}
 .oala-minimum-panel .result-hero .result-amount{font-size:clamp(32px,4.5vw,48px);color:#fff}
+.oala-minimum-panel .result-hero .label{color:#fff;font-weight:600;opacity:.95;line-height:1.5}
+.oala-minimum-panel .result-hero{overflow-wrap:anywhere}
+.oala-longevity .oala-half-cards .panel p strong{font-weight:700}
 .oala-premium-editor{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}
 .oala-premium-editor>.field{flex:1 1 230px;min-width:0}
 .oala-premium-buttons{flex:0 1 auto;position:static!important;background:transparent!important;padding:0!important;display:flex;gap:8px;flex-wrap:wrap}
