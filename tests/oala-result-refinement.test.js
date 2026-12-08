@@ -80,3 +80,27 @@ test('visible OALA result has no discarded cards and restores age slider and man
  assert.match(css,/\.oala-half-cards\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(css,/\.oala-age-income \.oala-income-years\{display:flex;flex-wrap:nowrap;overflow-x:auto/);
 });
+
+test('runway comparison displays age-100 cap and remaining bank balance on both 50-percent cards',()=>{
+ const result=part('renderOalaMinimumResult','renderOala');
+ assert.match(result,/無投入年金計劃/);
+ assert.match(result,/加入年金計劃後/);
+ assert.match(result,/至100歲預計剩餘資產/);
+ assert.match(result,/bankRemaining=r\.bank\?\.available/);
+ assert.match(result,/afterRemaining=r\.annuity\?\.available/);
+ assert.match(result,/principalPreserved=r\.annuity/);
+ assert.match(result,/r\.annuity\.remaining>=r\.after/);
+ assert.match(result,/runwayText=value=>value\?\.available&&value\.noShortfall/);
+ assert.match(result,/至100歲仍未耗盡/);
+ assert.doesNotMatch(result,/oala-premium-feature-hints/);
+ assert.match(css,/\.oala-minimum-panel \.result-hero \.label\{color:#fff/);
+});
+test('conditional allowance scenario never pretends its payments are guaranteed',()=>{
+ const r=minimumOalaScenario(base);
+ assert.equal(r.conditionalAllowance,true);
+ assert.ok(r.guaranteedOnly.available);
+ assert.equal(r.annuity.available,true);
+ const result=part('renderOalaMinimumResult','renderOala');
+ assert.match(result,/假設持續獲批的長者生活津貼/);
+ assert.match(result,/並非保證收入/);
+});
