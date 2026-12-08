@@ -111,7 +111,10 @@ test('OALA minimum result and retirement premium share official high-tier hint l
  const plan=segment('renderPlan','getDisplayFxRate');
  const oala=segment('renderOalaMinimumResult','renderOala');
  const hints=segment('renderPremiumFeatureHints','renderIntegratedOalaRange');
- assert.match(plan,/renderPremiumFeatureHints\(\)/);
+ assert.match(plan,/renderRetirementPlanPreview\(\)/);
+ const badge=segment('renderRetirementPremiumBadge','renderRetirementPlanPreview');
+ assert.match(badge,/premiumFeatureEligibility\(amount,getDisplayFxRate\(\)\)/);
+ assert.match(badge,/check\.valid&&check\.highTier/);
  assert.match(oala,/renderPremiumFeatureHints\(r\.minimum\)/);
  assert.match(oala,/r\.minimalAvailable\?/);
  assert.match(hints,/premiumFeatureEligibility\(premiumHkd,getDisplayFxRate\(\)\)/);
