@@ -15,7 +15,7 @@ async function testJourney(browser,name,viewport){
  assert.equal(await page.locator('.step-card .callout').count(),0);await next(page);await heading(page,'如何安排你的退休資產？',3);
  await page.locator('#totalRetirementAssets').fill('3000000');await page.locator('#liquidReserve').fill('500000');await page.locator('#journeyDesiredPensionHkd').fill('3000');
  assert.equal(await page.locator('#totalRetirementAssets').inputValue(),'3,000,000');assert.match(await page.locator('#liquidity-available-value').innerText(),/2,500,000/);
- await page.locator('#liquidReserve').fill('4000000');await next(page);assert.equal(await page.locator('#notice-dialog').evaluate(el=>el.open),true);await page.locator('#notice-dialog [data-action=close-dialog]').click();await page.locator('#liquidReserve').fill('500000');
+ await page.locator('#liquidReserve').fill('-500');await next(page);assert.equal(await page.locator('#notice-dialog').evaluate(el=>el.open),true);await page.locator('#notice-dialog [data-action=close-dialog]').click();await page.locator('#liquidReserve').fill('4000000');await next(page);assert.equal(await page.locator('#notice-dialog').evaluate(el=>el.open),true);await page.locator('#notice-dialog [data-action=close-dialog]').click();await page.locator('#liquidReserve').fill('500000');
  const cards=await page.locator('.retirement-asset-cards .panel').evaluateAll(els=>els.map(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y,width:el.getBoundingClientRect().width})));
  if(viewport.width>600){assert.ok(Math.abs(cards[0].y-cards[1].y)<1);assert.ok(Math.abs(cards[0].width-cards[1].width)<1);}else assert.ok(cards[1].y>cards[0].y);
  await next(page);await heading(page,'你希望幾時開始領取長糧？',4);await next(page);await heading(page,'建立你的退休長糧',5);
