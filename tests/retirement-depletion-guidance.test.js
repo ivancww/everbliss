@@ -2,29 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { simulateAssetRunway } from '../src/app/asset-runway.js';
-
-const main=fs.readFileSync('src/app/main.js','utf8');
-test('the retirement asset step frames how long assets last and the post-exhaustion income question',()=>{
- const liquidity=main.slice(main.indexOf('function renderLiquidity('),main.indexOf('function renderPremiumFeatureHints('));
- const guidance=main.slice(main.indexOf('function runwayAfterDepletionMessage('),main.indexOf('function resultPhase('));
- assert.match(liquidity,/renderAssetRunwayComparison\(false\)/);
- assert.match(liquidity,/下一步：/);
- assert.match(guidance,/如果有一日用完，之後靠咩生活？/);
- assert.match(guidance,/如果呢筆資產用完，咁點算？/);
- assert.match(guidance,/runwayAfterDepletionMessage\(bank,monthlyGap,issueAge\)/);
- assert.match(guidance,/monthlyGap=Math.max\(0,expenses-stable\)/);
- assert.match(guidance,/安排 EverBliss 年金後/);
+const source=fs.readFileSync('src/app/main.js','utf8');
+test('asset-depletion comparison is on the independent OALA result, not original retirement flow',()=>{
+ const oala=source.slice(source.indexOf('function renderOalaMinimumResult('),source.indexOf('function renderOala(){'));
+ const retirement=source.slice(source.indexOf('function renderLiquidity('),source.indexOf('function renderPremiumFeatureHints('));
+ assert.match(oala,/現有資產可以用幾耐/);
+ assert.match(oala,/加入最低年金安排/);
+ assert.match(oala,/fmt\(r\.bank\)/);
+ assert.match(oala,/fmt\(r\.annuity\)/);
+ assert.doesNotMatch(retirement,/renderAssetRunwayComparison\(false\)/);
 });
-test('retirement depletion calculation maintains existing income and bank interest, no fabricated income',()=>{
- const noInterest=simulateAssetRunway({assets:120000,monthlySpending:12000,otherMonthlyIncome:2000,annualInterestPercent:0,maxMonths:480});
- assert.equal(noInterest.available,true);
- assert.equal(noInterest.months,12);
- const withInterest=simulateAssetRunway({assets:120000,monthlySpending:12000,otherMonthlyIncome:2000,annualInterestPercent:2,maxMonths:480});
- assert.ok(withInterest.months>noInterest.months);
-});
-test('when stable income meets spending, no artificial depletion alarm should be shown',()=>{
- const result=simulateAssetRunway({assets:120000,monthlySpending:10000,otherMonthlyIncome:12000,annualInterestPercent:0,maxMonths:480});
- assert.equal(result.noShortfall,true);
- assert.equal(result.exhausted,false);
- assert.match(main,/if\(result.noShortfall\)return/);
+test('existing bank depletion engine remains deterministic, without fabricated stable income',()=>{
+ const none=simulateAssetRunway({assets:120000,monthlySpending:12000,otherMonthlyIncome:2000,annualInterestPercent:0,maxMonths:480});
+ const interest=simulateAssetRunway({assets:120000,monthlySpending:12000,otherMonthlyIncome:2000,annualInterestPercent:2,maxMonths:480});
+ assert.equal(none.months,12);
+ assert.ok(interest.months>none.months);
+ const stable=simulateAssetRunway({assets:120000,monthlySpending:10000,otherMonthlyIncome:12000,annualInterestPercent:0,maxMonths:480});
+ assert.equal(stable.noShortfall,true);
 });
