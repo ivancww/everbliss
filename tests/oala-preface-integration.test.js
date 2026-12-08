@@ -87,6 +87,7 @@ test('homepage shows three distinct equal-width destination cards and pastel des
  assert.match(home,/home-card-retirement/);
  assert.match(home,/home-card-oala/);
  assert.match(home,/home-card-features/);
+ assert.ok(home.indexOf("home-card-retirement")<home.indexOf("home-card-oala")&&home.indexOf("home-card-oala")<home.indexOf("home-card-features"));
  assert.match(home,/data-page="oalaPitch"/);
  assert.match(styles,/\.home-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
  assert.match(styles,/\.home-grid \.action-card\.primary,\.home-grid \.action-card\.home-card-retirement\{grid-column:auto/);
