@@ -20,7 +20,7 @@ async function testJourney(browser,name,viewport){
  if(viewport.width>600){assert.ok(Math.abs(cards[0].y-cards[1].y)<1);assert.ok(Math.abs(cards[0].width-cards[1].width)<1);}else assert.ok(cards[1].y>cards[0].y);
  await next(page);await heading(page,'你希望幾時開始領取長糧？',4);await next(page);await heading(page,'建立你的退休長糧',5);
  assert.equal(await page.locator('#premiumHkd').inputValue(),'2,500,000');assert.equal(await page.locator('.premium-service-badge').count(),1);
- await page.locator('#premiumHkd').fill('300000');assert.equal(await page.locator('.premium-service-badge').count(),0);
+ await page.locator('#premiumHkd').fill('1949999');assert.equal(await page.locator('.premium-service-badge').count(),0);await page.locator('#premiumHkd').fill('1950000');assert.equal(await page.locator('.premium-service-badge').count(),1);await page.locator('#premiumHkd').fill('300000');assert.equal(await page.locator('.premium-service-badge').count(),0);
  await page.locator('[data-plan-calculation=income]').click();assert.equal(await page.locator('#desiredLifetimeMonthlyHkd').inputValue(),'3,000');
  await page.locator('#desiredLifetimeMonthlyHkd').fill('4000');assert.match(await page.locator('#retirement-plan-preview').innerText(),/保證每月長糧/);
  await page.locator('[data-plan-calculation=premium]').click();assert.equal(await page.locator('#premiumHkd').inputValue(),'300,000');
