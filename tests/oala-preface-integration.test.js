@@ -9,7 +9,7 @@ test('home has two independent destinations with no OALA gate in retirement conc
  const home=segment('renderHome','getOalaIssueAge');
  const concern=segment('renderConcern','renderConcernOrderEditor');
  assert.match(home,/退休後現金流規劃/);
- assert.match(home,/想申請長者生活津貼/);
+ assert.match(home,/<strong>長者生活津貼<\/strong>/);
  assert.match(home,/data-page="oalaPitch"/);
  assert.doesNotMatch(concern,/renderJourneyOalaPreface\(\)/);
  assert.match(concern,/j01\.concernChoices/);
