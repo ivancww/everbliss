@@ -33,7 +33,7 @@ test('OALA minimum arrangement is automatic; no maximum premium or manual premiu
  const result=segment('renderOalaMinimumResult','renderOala');
  const inputs=segment('renderOalaInputs','renderOalaMinimumResult');
  assert.match(result,/r\.minimum/);
- assert.match(result,/最低可行年金保費/);
+ assert.match(result,/最低產品年金保費/);
  assert.match(result,/現有資產可以用幾耐/);
  assert.match(result,/r\.annuity/);
  assert.doesNotMatch(inputs,/proposedPremium|accept-ideal|idealDraft/);
@@ -120,4 +120,11 @@ test('OALA minimum result and retirement premium share official high-tier hint l
  assert.match(hints,/基本5節/);
  assert.match(hints,/部分退保後級別可改變/);
  assert.match(hints,/AIA 官方產品簡介/);
+});
+
+test('already eligible OALA customers are not told an annuity purchase is mandatory',()=>{
+ const result=segment('renderOalaMinimumResult','renderOala');
+ assert.match(result,/r\.assessment\?\.before\?\.within/);
+ assert.match(result,/毋須先購買年金先可以申請長者生活津貼/);
+ assert.match(result,/唔係政府申請必需保費/);
 });
