@@ -99,7 +99,8 @@ test('OALA promotional opener precedes eligibility requirements and never promis
  const intro=segment('renderOalaIntro','oalaMinimumInput');
  assert.match(pitch,/爭取長者生活津貼，同時每月多一份年金/);
  assert.match(pitch,/符合規定的年金安排/);
- assert.match(pitch,/並非保證即時獲取津貼/);
+ assert.doesNotMatch(pitch,/<small>|form-note/);
+ assert.match(intro,/最終以社署審批為準/);
  assert.match(pitch,/data-action="oala-intro"/);
  assert.doesNotMatch(pitch,/社署財務限額/);
  assert.match(intro,/社署財務限額/);
