@@ -12,7 +12,7 @@ export function premiumForGuaranteedMonthlyIncome({ monthlyIncomeHkd, issueAge, 
   if (!rates || !Number.isFinite(rates.guaranteedRate) || rates.guaranteedRate <= 0)
     return { available:false, reason:'RATE_UNAVAILABLE' };
   // Round up in HKD cents so rounding cannot yield a premium below the requested guaranteed amount.
-  const rawPremiumHkd = goal * 12 * fx / rates.guaranteedRate;
+  const rawPremiumHkd = goal * 12 / rates.guaranteedRate;
   if (rawPremiumHkd > MAX_PREMIUM_USD * fx + 0.000001)
     return { available:false, reason:'ABOVE_MAXIMUM', maxGuaranteedMonthlyHkd:MAX_PREMIUM_USD * rates.guaranteedRate / 12 * fx };
   let premiumHkd = Math.ceil((Math.max(rawPremiumHkd, MIN_PREMIUM_USD * fx) - 1e-7) * 100) / 100;
@@ -21,7 +21,7 @@ export function premiumForGuaranteedMonthlyIncome({ monthlyIncomeHkd, issueAge, 
   const validated = validatePlanPremiumHkd(premiumHkd, fx);
   if (!validated.valid) return { available:false, reason:validated.reason };
   return {
-    available:true, premiumHkd, guaranteedMonthlyHkd:premiumHkd / fx * rates.guaranteedRate / 12 * fx,
+    available:true, premiumHkd, guaranteedMonthlyHkd:premiumHkd * rates.guaranteedRate / 12,
     minimumApplied:rawPremiumHkd < MIN_PREMIUM_USD * fx,
     sourceType:rates.sourceType,
     sourceAges:rates.sourceAges
