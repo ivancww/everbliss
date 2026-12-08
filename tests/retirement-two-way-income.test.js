@@ -64,3 +64,14 @@ test('retirement plan badge only appears for high-tier qualifying premium; not a
  assert.match(badge,/已達標 · 可享健康增值服務/);
  assert.doesNotMatch(plan,/id="premium-feature-hints"/);
 });
+
+test('HKD income target is inverted once, and FX only checks USD product premium limits',()=>{
+ const rate=getIncomeRates({issueAge:65,gender:'F',mode:'immediate'}).guaranteedRate;
+ const a=premiumForGuaranteedMonthlyIncome({monthlyIncomeHkd:1500,issueAge:65,gender:'F',mode:'immediate',hkdPerUsd:7.8});
+ const b=premiumForGuaranteedMonthlyIncome({monthlyIncomeHkd:1500,issueAge:65,gender:'F',mode:'immediate',hkdPerUsd:8});
+ assert.equal(a.available,true);
+ assert.equal(b.available,true);
+ assert.equal(a.premiumHkd,b.premiumHkd);
+ assert.ok(Math.abs(a.premiumHkd-1500*12/rate)<0.02);
+ assert.ok(a.guaranteedMonthlyHkd>=1500-0.00001);
+});
