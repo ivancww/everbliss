@@ -1,0 +1,41 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const http=require('node:http');
+
+async function ready(){for(let i=0;i<100;i++){try{await new Promise((resolve,reject)=>http.get('http://127.0.0.1:4173/',r=>{r.resume();resolve();}).on('error',reject));return;}catch{await new Promise(r=>setTimeout(r,100));}}throw Error('test server unavailable');}
+const heading=async(page,title,step)=>{await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor();if(step)assert.equal(await page.locator('.progress-text').first().innerText(),step+' / 7');};
+const next=page=>page.locator('[data-action=next]').first().click();
+const back=page=>page.locator('[data-action=back]').first().click();
+async function testJourney(browser,name,viewport){
+ const ctx=await browser.newContext({viewport});const page=await ctx.newPage();
+ try{
+ await page.goto('http://127.0.0.1:4173/');await page.locator('[data-action=start]').click();
+ await heading(page,'退休後，你最擔心邊樣？',1);await next(page);await heading(page,'將累積資產轉化為每月收入',2);
+ assert.equal(await page.locator('.step-card .callout').count(),0);await next(page);await heading(page,'如何安排你的退休資產？',3);
+ await page.locator('#totalRetirementAssets').fill('3000000');await page.locator('#liquidReserve').fill('500000');await page.locator('#journeyDesiredPensionHkd').fill('3000');
+ assert.equal(await page.locator('#totalRetirementAssets').inputValue(),'3,000,000');assert.match(await page.locator('#liquidity-available-value').innerText(),/2,500,000/);
+ await page.locator('#liquidReserve').fill('-500');await next(page);assert.equal(await page.locator('#notice-dialog').evaluate(el=>el.open),true);await page.locator('#notice-dialog [data-action=close-dialog]').click();await page.locator('#liquidReserve').fill('4000000');await next(page);assert.equal(await page.locator('#notice-dialog').evaluate(el=>el.open),true);await page.locator('#notice-dialog [data-action=close-dialog]').click();await page.locator('#liquidReserve').fill('500000');
+ const cards=await page.locator('.retirement-asset-cards .panel').evaluateAll(els=>els.map(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y,width:el.getBoundingClientRect().width})));
+ if(viewport.width>600){assert.ok(Math.abs(cards[0].y-cards[1].y)<1);assert.ok(Math.abs(cards[0].width-cards[1].width)<1);}else assert.ok(cards[1].y>cards[0].y);
+ await next(page);await heading(page,'你希望幾時開始領取長糧？',4);await next(page);await heading(page,'建立你的退休長糧',5);
+ assert.equal(await page.locator('#premiumHkd').inputValue(),'2,500,000');assert.equal(await page.locator('.premium-service-badge').count(),1);
+ await page.locator('#premiumHkd').fill('1949999');assert.equal(await page.locator('.premium-service-badge').count(),0);await page.locator('#premiumHkd').fill('1950000');assert.equal(await page.locator('.premium-service-badge').count(),1);await page.locator('#premiumHkd').fill('300000');assert.equal(await page.locator('.premium-service-badge').count(),0);
+ await page.locator('[data-plan-calculation=income]').click();assert.equal(await page.locator('#desiredLifetimeMonthlyHkd').inputValue(),'3,000');
+ await page.locator('#desiredLifetimeMonthlyHkd').fill('4000');assert.match(await page.locator('#retirement-plan-preview').innerText(),/保證每月長糧/);
+ await page.locator('[data-plan-calculation=premium]').click();assert.equal(await page.locator('#premiumHkd').inputValue(),'300,000');
+ await page.locator('#premiumHkd').fill('500000');await page.locator('[data-plan-calculation=income]').click();await page.locator('[data-plan-calculation=premium]').click();assert.equal(await page.locator('#premiumHkd').inputValue(),'500,000');
+ await page.locator('[data-plan-calculation=income]').click();assert.equal(await page.locator('#desiredLifetimeMonthlyHkd').inputValue(),'4,000');await next(page);await heading(page,'每月退休現金流',6);
+ await page.locator('[data-action=summary]').click();await heading(page,'退休現金流總結',7);assert.match(await page.locator('#app').innerText(),/未提供生活費/);
+ await back(page);await heading(page,'每月退休現金流',6);await back(page);await heading(page,'建立你的退休長糧',5);assert.equal(await page.locator('#desiredLifetimeMonthlyHkd').inputValue(),'4,000');
+ await page.locator('[data-plan-calculation=premium]').click();assert.equal(await page.locator('#premiumHkd').inputValue(),'500,000');await back(page);await heading(page,'你希望幾時開始領取長糧？',4);await back(page);await heading(page,'如何安排你的退休資產？',3);await back(page);await heading(page,'將累積資產轉化為每月收入',2);await back(page);await heading(page,'退休後，你最擔心邊樣？',1);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ console.log(`PASS ${name}: 7-page forward/back, asset validation, defaults, overrides, target and threshold`);
+ }finally{await ctx.close();}
+}
+async function migration(browser){const ctx=await browser.newContext({serviceWorkers:'block'});const page=await ctx.newPage();try{
+ await page.goto('http://127.0.0.1:4173/');await page.locator('[data-action=start]').waitFor();await page.evaluate(async()=>{let db=await new Promise((res,rej)=>{let q=indexedDB.open('ava-everbliss-local',2);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});await new Promise((res,rej)=>{let t=db.transaction('appState','readwrite');t.objectStore('appState').put({page:'income',journeyStep:'income',desiredMonthlySpending:20000,existingStableIncome:5000,totalRetirementAssets:1000000,liquidReserveMode:'years',liquidReserveYears:2,premiumHkd:300000,desiredLifetimeMonthlyHkd:7000},'everbliss');t.oncomplete=res;t.onerror=rej});db.close()});await page.reload();await heading(page,'如何安排你的退休資產？',3);
+ assert.equal(await page.locator('#liquidReserve').inputValue(),'480,000');assert.equal(await page.locator('#journeyDesiredPensionHkd').inputValue(),'7,000');assert.match(await page.locator('#liquidity-available-value').innerText(),/520,000/);
+ await next(page);await next(page);assert.equal(await page.locator('#premiumHkd').inputValue(),'300,000');await next(page);await page.locator('[data-action=summary]').click();await heading(page,'退休現金流總結',7);assert.match(await page.locator('#app').innerText(),/15,000/);console.log('PASS migration: page, reserve years, customer premium and living-expense data');
+ }finally{await ctx.close();}}
+(async()=>{const server=spawn(process.execPath,['scripts/serve.js'],{stdio:'ignore'});let browser;try{await ready();browser=await chromium.launch({headless:true});for(const [name,viewport] of [['iPad',{width:1024,height:768}],['mobile',{width:390,height:844}],['HONOR unfolded',{width:884,height:1104}]])await testJourney(browser,name,viewport);await migration(browser);}finally{await browser?.close();server.kill();}})().catch(error=>{console.error(error);process.exitCode=1});

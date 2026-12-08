@@ -15,4 +15,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/recruit-return.browser.cjs
       - run: npm run build
+      - run: node tests/retirement-journey.browser.cjs
       - run: node tests/oala-journey.browser.cjs

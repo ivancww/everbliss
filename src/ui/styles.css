@@ -57,6 +57,16 @@
  .home-grid .action-card,.home-grid .action-card.primary{grid-column:auto;min-height:125px}
 }
 
+/* Retirement: plain-language cash reserve and two-way lifelong pension illustration */
+.liquidity-purpose-list{background:transparent;border:0;padding:4px 0 2px;color:var(--text)}
+.liquidity-purpose-list p{margin:0 0 6px}
+.liquidity-purpose-list ul{padding-left:1.5rem;margin:4px 0 8px;display:grid;gap:5px}
+.two-way-methods{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 15px}
+.premium-service-badge{display:inline-flex;align-items:center;border:1px solid #d4e8dc;border-radius:999px;background:#eff8f2;color:#285741;padding:4px 10px;font-size:.81rem;font-weight:600;max-width:100%;vertical-align:middle}
+#retirement-plan-preview{min-height:68px}
+@media(max-width:650px){.two-way-methods{grid-template-columns:1fr}}
+
+.retirement-asset-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.retirement-asset-cards .panel{min-width:0}.retirement-asset-cards ul{padding-left:1.25rem}@media(max-width:600px){.retirement-asset-cards{grid-template-columns:1fr}}
 /* EverBliss v0.4.16: balanced OALA outcome and independently scrollable age income strip */
 .oala-minimum-panel .result-hero{padding:22px 26px;margin:14px 0 18px}
 .oala-minimum-panel .result-hero .result-amount{font-size:clamp(32px,4.5vw,48px);color:#fff}

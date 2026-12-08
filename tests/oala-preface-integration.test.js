@@ -112,7 +112,10 @@ test('retirement feature service hints remain while the OALA service card is rem
  const plan=segment('renderPlan','getDisplayFxRate');
  const oala=segment('renderOalaMinimumResult','renderOala');
  const hints=segment('renderPremiumFeatureHints','renderIntegratedOalaRange');
- assert.match(plan,/renderPremiumFeatureHints\(\)/);
+ assert.match(plan,/renderRetirementPlanPreview\(\)/);
+ const badge=segment('renderRetirementPremiumBadge','renderRetirementPlanPreview');
+ assert.match(badge,/premiumFeatureEligibility\(amount,getDisplayFxRate\(\)\)/);
+ assert.match(badge,/check\.valid&&check\.highTier/);
  assert.doesNotMatch(oala,/oala-premium-feature-hints|renderPremiumFeatureHints/);
  assert.match(hints,/premiumFeatureEligibility\(premiumHkd,getDisplayFxRate\(\)\)/);
  assert.match(hints,/US\$250,000/);
