@@ -29,15 +29,16 @@ test('OALA starts with requirements before inputs, while cashflow keeps original
  assert.match(inputs,/data-action="oala-results"/);
  assert.doesNotMatch(plan,/renderIntegratedOalaInputs\(\)/);
 });
-test('OALA minimum arrangement is automatic; no maximum premium or manual premium controls in new flow',()=>{
+test('OALA defaults to the minimum while allowing a separately validated manual premium',()=>{
  const result=segment('renderOalaMinimumResult','renderOala');
- const inputs=segment('renderOalaInputs','renderOalaMinimumResult');
+ const inputs=segment('renderOalaInputs','renderOalaAgeIncome');
  assert.match(result,/r\.minimum/);
- assert.match(result,/最低產品年金保費/);
- assert.match(result,/現有資產可以用幾耐/);
- assert.match(result,/r\.annuity/);
+ assert.match(result,/最低可行年金保費/);
+ assert.match(result,/data-action="oala-apply-premium"/);
+ assert.match(result,/data-action="oala-reset-premium"/);
+ assert.match(result,/oala-half-cards/);
+ assert.match(result,/renderOalaAgeIncome\(r\)/);
  assert.doesNotMatch(inputs,/proposedPremium|accept-ideal|idealDraft/);
- assert.doesNotMatch(result,/r\.max\b|最高可行保費|手動輸入保費/);
 });
 test('retirement and OALA calculations have independent age and asset inputs',()=>{
  const input=segment('oalaMinimumInput','renderOalaInputs');
@@ -107,7 +108,7 @@ test('OALA promotional opener precedes eligibility requirements and never promis
  assert.match(source,/state\.page==="oalaIntro"\?"oalaPitch"/);
 });
 
-test('OALA minimum result and retirement premium share official high-tier hint logic',()=>{
+test('retirement feature service hints remain while the OALA service card is removed',()=>{
  const plan=segment('renderPlan','getDisplayFxRate');
  const oala=segment('renderOalaMinimumResult','renderOala');
  const hints=segment('renderPremiumFeatureHints','renderIntegratedOalaRange');
@@ -115,19 +116,14 @@ test('OALA minimum result and retirement premium share official high-tier hint l
  const badge=segment('renderRetirementPremiumBadge','renderRetirementPlanPreview');
  assert.match(badge,/premiumFeatureEligibility\(amount,getDisplayFxRate\(\)\)/);
  assert.match(badge,/check\.valid&&check\.highTier/);
- assert.match(oala,/renderPremiumFeatureHints\(r\.minimum\)/);
- assert.match(oala,/r\.minimalAvailable\?/);
+ assert.doesNotMatch(oala,/oala-premium-feature-hints|renderPremiumFeatureHints/);
  assert.match(hints,/premiumFeatureEligibility\(premiumHkd,getDisplayFxRate\(\)\)/);
  assert.match(hints,/US\$250,000/);
- assert.match(hints,/額外20節/);
- assert.match(hints,/基本5節/);
- assert.match(hints,/部分退保後級別可改變/);
  assert.match(hints,/AIA 官方產品簡介/);
 });
-
-test('already eligible OALA customers are not told an annuity purchase is mandatory',()=>{
+test('already eligible OALA applicants are told the annuity is optional',()=>{
  const result=segment('renderOalaMinimumResult','renderOala');
  assert.match(result,/r\.assessment\?\.before\?\.within/);
- assert.match(result,/毋須先購買年金先可以申請長者生活津貼/);
- assert.match(result,/唔係政府申請必需保費/);
+ assert.match(result,/申請津貼本身毋須購買年金/);
+ assert.match(result,/只係額外收入安排示例/);
 });
