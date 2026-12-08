@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { simulateAssetRunway } from '../src/app/asset-runway.js';
 const source=fs.readFileSync('src/app/main.js','utf8');
-test('asset-depletion comparison is on the independent OALA result, not original retirement flow',()=>{
+test('OALA focuses on sustained monthly income, not the post-premium asset runway alone',()=>{
  const oala=source.slice(source.indexOf('function renderOalaMinimumResult('),source.indexOf('function renderOala(){'));
  const retirement=source.slice(source.indexOf('function renderLiquidity('),source.indexOf('function renderPremiumFeatureHints('));
- assert.match(oala,/現有資產可以用幾耐/);
- assert.match(oala,/加入最低年金安排/);
- assert.match(oala,/fmt\(r\.bank\)/);
- assert.match(oala,/fmt\(r\.annuity\)/);
+ assert.match(oala,/每月出糧可以維持到幾多歲/);
+ assert.match(oala,/每月收入足夠至100歲/);
+ assert.match(oala,/餘額毋須提取生活費/);
+ assert.match(oala,/保證年金/);
+ assert.match(oala,/假設每月持續獲批長者生活津貼/);
  assert.doesNotMatch(retirement,/renderAssetRunwayComparison\(false\)/);
 });
 test('existing bank depletion engine remains deterministic, without fabricated stable income',()=>{

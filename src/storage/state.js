@@ -108,7 +108,7 @@ export function createInitialState() {
     issueAge: 60, gender: "F", premiumHkd: 195000, scenarioReady: false, accumulation: "immediate",
     selectedFeature: null,
     selectedOutcomeView: "income", selectedPolicyYear: 1, selectedPolicyYearTouched: false,
-    oala: { age: 65, household: "single", currentAssets: "", currentMonthlyIncome: "", proposedPremium: "", surrenderProceeds: 0, monthlySpending: "", bankAnnualInterestPct: 0, gender: "F", accumulation: "immediate" },
+    oala: { age: 65, household: "single", currentAssets: "", currentMonthlyIncome: "", proposedPremium: "", surrenderProceeds: 0, monthlySpending: "", bankAnnualInterestPct: 0, gender: "F", accumulation: "immediate", manualPremium: null, selectedPolicyYear: 1 },
     comparisonVisible: false
   };
 }

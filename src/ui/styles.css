@@ -56,3 +56,35 @@
  .home-grid{grid-template-columns:1fr}
  .home-grid .action-card,.home-grid .action-card.primary{grid-column:auto;min-height:125px}
 }
+
+/* EverBliss v0.4.16: balanced OALA outcome and independently scrollable age income strip */
+.oala-minimum-panel .result-hero{padding:22px 26px;margin:14px 0 18px}
+.oala-minimum-panel .result-hero .result-amount{font-size:clamp(32px,4.5vw,48px);color:#fff}
+.oala-minimum-panel .result-hero .label{color:#fff;font-weight:600;opacity:.95;line-height:1.5}
+.oala-minimum-panel .result-hero{overflow-wrap:anywhere}
+.oala-longevity .oala-half-cards .panel p strong{font-weight:700}
+.oala-premium-editor{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}
+.oala-premium-editor>.field{flex:1 1 230px;min-width:0}
+.oala-premium-buttons{flex:0 1 auto;position:static!important;background:transparent!important;padding:0!important;display:flex;gap:8px;flex-wrap:wrap}
+.oala-premium-buttons .button{white-space:nowrap}
+.oala-half-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin-top:14px}
+.oala-half-cards>.panel{min-width:0;max-width:100%;margin:0;padding:clamp(15px,2.5vw,25px);overflow-wrap:anywhere}
+.oala-half-cards>.panel:last-child{background:#edf5ff}
+.oala-half-cards .oala-monthly{padding:12px;overflow-wrap:anywhere}
+.oala-half-cards .oala-monthly h3{font-size:15px}
+.oala-half-cards .oala-status{font-size:13px}
+.oala-half-cards .panel h3{font-size:17px}
+.oala-half-cards>.panel>strong{display:block;font-size:clamp(17px,2.1vw,23px);line-height:1.4}
+.oala-age-income .oala-income-years{display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding:10px 3px 14px}
+.oala-age-income .oala-income-years .age-tile{flex:0 0 90px}
+.oala-income-at-age{background:#eef5fb;padding:16px 20px;border-radius:12px;margin-top:12px}
+.oala-income-at-age p{margin:8px 0}
+.oala-income-at-age small{color:var(--muted)}
+.oala-longevity>.oala-half-cards>.panel:last-child{background:#edf6f3}
+.oala-longevity>.oala-half-cards>.panel>strong{color:var(--ava-color-primary)}
+.oala-longevity .oala-assumption-note{font-size:12px;line-height:1.6;color:var(--muted)}
+@media(max-width:650px){
+ .oala-half-cards{grid-template-columns:1fr}
+ .oala-premium-editor{display:block}
+ .oala-premium-buttons{justify-content:space-between;margin-top:12px}
+}
