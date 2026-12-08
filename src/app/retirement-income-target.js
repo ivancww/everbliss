@@ -15,7 +15,9 @@ export function premiumForGuaranteedMonthlyIncome({ monthlyIncomeHkd, issueAge, 
   const rawPremiumHkd = goal * 12 * fx / rates.guaranteedRate;
   if (rawPremiumHkd > MAX_PREMIUM_USD * fx + 0.000001)
     return { available:false, reason:'ABOVE_MAXIMUM', maxGuaranteedMonthlyHkd:MAX_PREMIUM_USD * rates.guaranteedRate / 12 * fx };
-  const premiumHkd = Math.ceil((Math.max(rawPremiumHkd, MIN_PREMIUM_USD * fx) - 1e-7) * 100) / 100;
+  let premiumHkd = Math.ceil((Math.max(rawPremiumHkd, MIN_PREMIUM_USD * fx) - 1e-7) * 100) / 100;
+  // Binary FX floating-point can make an exact HKD minimum look a fraction of a cent short.
+  if (premiumHkd / fx < MIN_PREMIUM_USD) premiumHkd = Math.ceil((premiumHkd + 0.01) * 100) / 100;
   const validated = validatePlanPremiumHkd(premiumHkd, fx);
   if (!validated.valid) return { available:false, reason:validated.reason };
   return {
