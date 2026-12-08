@@ -106,3 +106,18 @@ test('OALA promotional opener precedes eligibility requirements and never promis
  assert.match(intro,/社署財務限額/);
  assert.match(source,/state\.page==="oalaIntro"\?"oalaPitch"/);
 });
+
+test('OALA minimum result and retirement premium share official high-tier hint logic',()=>{
+ const plan=segment('renderPlan','getDisplayFxRate');
+ const oala=segment('renderOalaMinimumResult','renderOala');
+ const hints=segment('renderPremiumFeatureHints','renderIntegratedOalaRange');
+ assert.match(plan,/renderPremiumFeatureHints\(\)/);
+ assert.match(oala,/renderPremiumFeatureHints\(r\.minimum\)/);
+ assert.match(oala,/r\.minimalAvailable\?/);
+ assert.match(hints,/premiumFeatureEligibility\(premiumHkd,getDisplayFxRate\(\)\)/);
+ assert.match(hints,/US\$250,000/);
+ assert.match(hints,/額外20節/);
+ assert.match(hints,/基本5節/);
+ assert.match(hints,/部分退保後級別可改變/);
+ assert.match(hints,/AIA 官方產品簡介/);
+});
