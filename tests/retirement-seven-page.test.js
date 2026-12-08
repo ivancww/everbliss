@@ -14,6 +14,7 @@ test('old income page migrates without replacing living expenses, and preserves 
 test('unknown legacy reserve requires review and does not discard original inputs',()=>{
  const old={liquidReserveMode:'years',liquidReserveYears:null,liquidReserveUnknown:true,desiredMonthlySpending:0};
  const next=migrateRetirementJourney(old);assert.equal(next.liquidReserveNeedsReview,true);assert.equal(next.liquidReserveUnknown,true);assert.equal(next.liquidReserveYears,null);
+ const missing=migrateRetirementJourney({...old,liquidReserveUnknown:false,desiredMonthlySpending:20000});assert.equal(missing.liquidReserveNeedsReview,true);
 });
 test('new customer pension and premium do not use demonstration amounts',()=>{
  const state=createInitialState();assert.equal(state.premiumHkd,0);assert.equal(state.journeyDesiredPensionHkd,0);assert.equal(state.desiredMonthlySpending,0);

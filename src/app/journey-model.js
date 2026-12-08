@@ -43,7 +43,8 @@ export function migrateRetirementJourney(saved = {}) {
   if (result.page === "income") result.page = "liquidity";
   if (result.journeyStep === "income") result.journeyStep = "liquidity";
   if (result.liquidReserveMode === "years" || result.liquidReserveMode === "months") {
-    const duration = result.liquidReserveMode === "years" ? Number(result.liquidReserveYears) * 12 : Number(result.liquidReserveMonths);
+    const rawDuration = result.liquidReserveMode === "years" ? result.liquidReserveYears : result.liquidReserveMonths;
+    const duration = rawDuration === null || rawDuration === undefined || rawDuration === "" ? NaN : Number(rawDuration) * (result.liquidReserveMode === "years" ? 12 : 1);
     const spending = Number(result.desiredMonthlySpending);
     if (!result.liquidReserveUnknown && Number.isFinite(duration) && duration >= 0 && Number.isFinite(spending) && spending > 0) result.liquidReserve = spending * duration;
     else result.liquidReserveNeedsReview = true;

@@ -303,7 +303,7 @@ async function init(){
       setOfficialCalculationDataset(official.dataset);
       const localConfig=resolveLocalProductConfig({lastKnownGood:storedConfig,fallback:{hkd_per_usd_calculation_rate:fxConfig.rate}});
       runtimeHkdPerUsd=localConfig.hkdPerUsd;
-      if(saved){state={...createInitialState(),...migrateRetirementJourney(saved),...restorePlanInputs(saved,runtimeHkdPerUsd),oala:{...createInitialState().oala,...saved.oala}};delete state.annuityAllocationHkd;delete state.premiumUsd;delete state.hkdPerUsd;delete state.oala.annuityPremium;delete state.oala.annuityMonthlyIncome;scenarioReady=Boolean(saved.scenarioReady||["result","summary"].includes(saved.page));state.scenarioReady=scenarioReady;}
+      if(saved){state={...createInitialState(),...migrateRetirementJourney(saved),...(saved.premiumHkd===0?{premiumHkd:0}:restorePlanInputs(saved,runtimeHkdPerUsd)),oala:{...createInitialState().oala,...saved.oala}};delete state.annuityAllocationHkd;delete state.premiumUsd;delete state.hkdPerUsd;delete state.oala.annuityPremium;delete state.oala.annuityMonthlyIncome;scenarioReady=Boolean(saved.scenarioReady||["result","summary"].includes(saved.page));state.scenarioReady=scenarioReady;}
       overrides=normalizeUserPresentationConfig(storedOverrides);pendingUserValues={...overrides.values};
       state=resetNavigationForAvaEntry(state,location.search);if(entryMode==="user"){userEdit=true;userEditing=true;previewMode=false;state.page="home";}else if(!saved?.page)state.page="home";
       if(["hkComparison","admin","adminBlocked","userEditor"].includes(state.page))state.page="home";if(state.page==="hkComparison"&&!appDefaults.showHongKongAnnuityComparison)state.page="home";
