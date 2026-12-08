@@ -196,7 +196,7 @@ function renderOalaMinimumResult(){
  const afterRemaining=r.annuity?.available&&!r.annuity.exhausted?hkd(r.annuity.remaining):'HK$0';
  const principalPreserved=r.annuity?.available&&!r.annuity.exhausted&&r.annuity.remaining>=r.after-0.01;
  const afterDetails=r.minimalAvailable&&r.selectedPremium!=null
-  ?(r.incomeCoversSpendingThrough100?'按保證年金、已有收入及假設持續獲批的長者生活津貼計算，模擬期內毋須提取銀行本金支付生活費。':'按保證年金、已有收入及假設持續獲批的長者生活津貼計算；不足生活費的月份可能須動用銀行資產。')
+  ?(r.incomeCoversSpendingThrough100?'按保證年金、已有收入及假設持續獲批的長者生活津貼計算，每月收入足夠至100歲，餘額毋須提取生活費。':'按保證年金、已有收入及假設持續獲批的長者生活津貼計算；不足生活費的月份可能須動用銀行資產。')
   :'必須先有有效保費安排，才可計算年金收入及資產年期。';
  return oalaPathShell("4 / 4","最低安排與每月收入延續",`<p class="lead">先睇最少要投放幾多，再比較加入年金後每月可以出糧幾耐。</p>
  <section class="panel oala-minimum-panel"><h2>最少需要安排</h2>
@@ -212,7 +212,7 @@ function renderOalaMinimumResult(){
  <div class="panel"><h3>無投入年金計劃</h3><strong>${bankText}</strong><p>現有可動用資產：${hkd(o.currentAssets)}</p><p><strong>至100歲預計剩餘資產：${bankRemaining}</strong></p></div>
  <div class="panel"><h3>加入年金計劃後</h3><strong>${afterText}</strong><p>${afterDetails}</p>
  ${r.minimalAvailable&&r.selectedPremium!=null?`<p>投保後可動用銀行資產：${hkd(r.after)}</p><p><strong>至100歲預計剩餘資產：${afterRemaining}</strong></p><p>${principalPreserved?'按目前假設，餘額本金至100歲可維持或增加。':'按目前假設，部分生活費仍可能需要動用銀行本金。'}</p>`:''}</div></div>
- <p class="oala-assumption-note">長者生活津貼只作每月持續獲批、金額不變的條件化試算，並非保證收入；保證年金與非保證額外收入分開計算。資產年期假設所填可評估資產同時屬可動用現金；未計通脹及未來政策、收入或資產變化。</p>
+ <p class="oala-assumption-note">假設每月持續獲批長者生活津貼及金額不變，僅屬條件化試算，並非保證收入；保證年金與非保證額外收入分開計算。資產年期假設所填可評估資產同時屬可動用現金；未計通脹及未來政策、收入或資產變化。</p>
  </section>
  <div class="button-row"><button class="button secondary" data-action="oala-inputs">返回修改資料</button><button class="button" data-action="home">完成</button></div>`);
 }

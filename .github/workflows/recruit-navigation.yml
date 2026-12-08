@@ -14,3 +14,5 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node tests/recruit-return.browser.cjs
+      - run: npm run build
+      - run: node tests/oala-journey.browser.cjs

@@ -104,3 +104,13 @@ test('conditional allowance scenario never pretends its payments are guaranteed'
  assert.match(result,/假設持續獲批的長者生活津貼/);
  assert.match(result,/並非保證收入/);
 });
+
+// A deferred policy has no annuity in its first five years; later income alone cannot establish full-horizon coverage.
+test('deferred income must cover every month, including the five-year waiting period',()=>{
+ const deferred=minimumOalaScenario({...base,mode:'deferred',monthlySpending:5000});
+ assert.equal(deferred.minimalAvailable,true);
+ assert.equal(deferred.guaranteedMonthlySchedule[0],0);
+ assert.ok(deferred.guaranteedMonthlySchedule.slice(60).some(v=>v>0));
+ assert.equal(deferred.incomeCoversSpendingThrough100,false);
+ assert.equal(deferred.conditionalAllowance,true);
+});
