@@ -35,3 +35,24 @@
 .feature-image-dialog::backdrop{background:#000b}
 .feature-image-dialog img{max-width:100%;max-height:76vh;object-fit:contain;display:block;margin:0 auto 14px}
 
+
+/* EverBliss v0.4.15 — three equal, subtle home destinations */
+.home-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.home-grid .action-card{grid-column:auto;min-width:0;min-height:170px;gap:12px;color:var(--ava-color-text-primary);border-width:1px;transition:transform .15s ease,border-color .15s ease}
+.home-grid .action-card.primary,.home-grid .action-card.home-card-retirement{grid-column:auto;background:#edf6f3;border-color:#d5e7df;color:#234b43}
+.home-grid .action-card.home-card-oala{background:#fff6e9;border-color:#f2e2c8;color:#71532c}
+.home-grid .action-card.home-card-features{background:var(--paper);border-color:var(--line);color:inherit}
+.home-grid .action-card.primary small,.home-grid .action-card.home-card-retirement small,.home-grid .action-card.home-card-oala small{color:#57666a}
+.home-grid .action-card:focus-visible{outline:3px solid var(--ava-color-primary);outline-offset:3px}
+.oala-pitch-panel{padding:clamp(22px,4vw,36px);background:linear-gradient(135deg,#fff9ed,#f8fbf6);border-color:#eee6d3}
+.oala-pitch-panel .lead{font-size:clamp(19px,2.4vw,25px);line-height:1.55;color:var(--ava-color-text-primary)}
+@media(min-width:651px) and (max-width:1000px){
+ .home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-grid .action-card{padding:16px;min-height:185px}
+ .home-grid .action-card strong{font-size:16px}
+ .home-grid .action-card small{font-size:12px}
+}
+@media(max-width:650px){
+ .home-grid{grid-template-columns:1fr}
+ .home-grid .action-card,.home-grid .action-card.primary{grid-column:auto;min-height:125px}
+}
