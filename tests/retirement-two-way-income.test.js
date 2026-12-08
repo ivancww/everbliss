@@ -7,8 +7,8 @@ import { validatePlanPremiumHkd } from '../src/app/plan-input.js';
 
 const source=fs.readFileSync('src/app/main.js','utf8');
 function section(a,b){const i=source.indexOf('function '+a+'('),j=source.indexOf('function '+b+'(',i+1);assert.ok(i>=0&&j>i);return source.slice(i,j);}
-test('concept now follows concern before income and liquidity',()=>{
- assert.match(source,/const stepOrder = \["concern", "concept", "income", "liquidity", "timing", "plan", "result", "summary"\]/);
+test('concept now follows concern before liquidity',()=>{
+ assert.match(source,/const stepOrder = \["concern", "concept", "liquidity", "timing", "plan", "result", "summary"\]/);
  assert.match(source,/if\(field==="concern"\)\{state\.journeyStep="concept";state\.page="concept";\}/);
  const concept=section('renderConcept','renderTiming');
  assert.match(concept,/收入 → 累積財富/);
@@ -17,7 +17,7 @@ test('concept now follows concern before income and liquidity',()=>{
 });
 test('cash-reserve page explains concrete spending examples with bullets',()=>{
  const liquidity=section('renderLiquidity','renderPremiumFeatureHints');
- for(const k of ['醫療及健康費用','旅遊及休閒活動','娛樂及興趣','日常突發開支'])assert.match(liquidity,new RegExp(k));
+ for(const k of ['醫療費用','旅遊費用','娛樂消費','突發開支','每月持續收入','理想每月收入'])assert.match(liquidity,new RegExp(k));
  assert.match(liquidity,/<ul>/);
  assert.match(liquidity,/reserve\.available/);
 });
@@ -29,8 +29,8 @@ test('premium-first and guaranteed income-first remain selectable and use one pr
  assert.match(plan,/desiredLifetimeMonthlyHkd/);
  assert.match(preview,/retirementTargetEstimate\(\)/);
  assert.match(preview,/renderRetirementPremiumBadge/);
- assert.match(source,/state\.premiumHkd=r\.premiumHkd/);
- assert.match(source,/const validation=getPremiumValidation\(\)/);
+ assert.match(source,/state\.calculatedIncomePremiumHkd=r\.premiumHkd/);
+ assert.match(source,/validatePlanPremiumHkd\(activePremium,getDisplayFxRate\(\)\)/);
 });
 test('reverse calculation uses only official guaranteed rate, correct premium and age/gender/mode',()=>{
  for(const [age,gender,mode] of [[55,'M','immediate'],[60,'F','deferred'],[65,'F','immediate'],[70,'M','immediate']]){
@@ -61,7 +61,7 @@ test('retirement plan badge only appears for high-tier qualifying premium; not a
  const plan=section('renderPlan','getDisplayFxRate');
  const badge=section('renderRetirementPremiumBadge','renderRetirementPlanPreview');
  assert.match(badge,/check\.valid&&check\.highTier/);
- assert.match(badge,/已達標 · 可享健康增值服務/);
+ assert.match(badge,/已達標　可享用健康增值服務/);
  assert.doesNotMatch(plan,/id="premium-feature-hints"/);
 });
 

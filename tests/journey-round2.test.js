@@ -43,7 +43,6 @@ test("J02, J03, OALA and J07 presentation contracts remain in the single frontst
   assert.match(source, /id="retirement-gap-value"/);
   assert.match(source, /updateRetirementGap\(\)/);
   assert.match(source, /data-reserve-unknown/);
-  assert.match(source, /id="liquidity-reserve-value"/);
   assert.match(source, /年齡、性別、入息開始時間或該保單年度資料不適用或未提供/);
   assert.match(source, /proposedPremium/);
   assert.match(source, /data-year/);
@@ -52,7 +51,6 @@ test("J02, J03, OALA and J07 presentation contracts remain in the single frontst
   assert.match(source, /data-result-primary/);
   assert.match(source, /presentationText\("j07\.annualLabel".*annual/);
   assert.match(source, /selectedPolicyYearTouched\?state\.selectedPolicyYear:/);
-  assert.match(source, /liquidity-reserve-value/);
   assert.match(source, /updateLiquiditySummary\(\)/);
 
   assert.doesNotMatch(source, /year-chip|數據來源|插值錨點|premium scaling|Official anchor/i);

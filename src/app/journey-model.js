@@ -36,3 +36,22 @@ export function cumulativeScheduledIncome(schedule, policyYear) {
   const end = Math.max(0, Math.min(schedule.length, Math.floor(Number(policyYear) || 0)));
   return schedule.slice(0, end).reduce((sum, row) => sum + row.annualDisplayedIncome, 0);
 }
+
+// Translate removed pages and legacy reserve units without replacing living expenses.
+export function migrateRetirementJourney(saved = {}) {
+  const result = { ...saved };
+  if (result.page === "income") result.page = "liquidity";
+  if (result.journeyStep === "income") result.journeyStep = "liquidity";
+  if (result.liquidReserveMode === "years" || result.liquidReserveMode === "months") {
+    const duration = result.liquidReserveMode === "years" ? Number(result.liquidReserveYears) * 12 : Number(result.liquidReserveMonths);
+    const spending = Number(result.desiredMonthlySpending);
+    if (!result.liquidReserveUnknown && Number.isFinite(duration) && duration >= 0 && Number.isFinite(spending) && spending > 0) result.liquidReserve = spending * duration;
+    else result.liquidReserveNeedsReview = true;
+  }
+  if (result.liquidReserveMode === "unknown") result.liquidReserveNeedsReview = true;
+  result.liquidReserveMode = "amount";
+  if (result.journeyDesiredPensionHkd == null) result.journeyDesiredPensionHkd = Number(result.desiredLifetimeMonthlyHkd) || 0;
+  if (result.manualPremium == null) result.manualPremium = Number(result.premiumHkd) > 0;
+  if (result.manualPension == null) result.manualPension = Number(result.desiredLifetimeMonthlyHkd) > 0;
+  return result;
+}

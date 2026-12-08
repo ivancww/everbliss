@@ -105,7 +105,7 @@ export function createInitialState() {
     page: "home", journeyStep: "concern", concern: null,
     desiredMonthlySpending: 0, existingStableIncome: 0, bankAnnualInterestPct: 0,
     totalRetirementAssets: 0, liquidReserve: 0, liquidReserveMode: "amount", liquidReserveMonths: 12, liquidReserveYears: null, liquidReserveUnknown: false,
-    issueAge: 60, gender: "F", premiumHkd: 195000, planCalculationMode: "premium", desiredLifetimeMonthlyHkd: 0, scenarioReady: false, accumulation: "immediate",
+    issueAge: 60, gender: "F", premiumHkd: 0, planCalculationMode: "premium", desiredLifetimeMonthlyHkd: 0, journeyDesiredPensionHkd: 0, manualPremium: false, manualPension: false, scenarioReady: false, accumulation: "immediate",
     selectedFeature: null,
     selectedOutcomeView: "income", selectedPolicyYear: 1, selectedPolicyYearTouched: false,
     oala: { age: 65, household: "single", currentAssets: "", currentMonthlyIncome: "", proposedPremium: "", surrenderProceeds: 0, monthlySpending: "", bankAnnualInterestPct: 0, gender: "F", accumulation: "immediate" },

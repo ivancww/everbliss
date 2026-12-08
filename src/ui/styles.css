@@ -65,3 +65,5 @@
 .premium-service-badge{display:inline-flex;align-items:center;border:1px solid #d4e8dc;border-radius:999px;background:#eff8f2;color:#285741;padding:4px 10px;font-size:.81rem;font-weight:600;max-width:100%;vertical-align:middle}
 #retirement-plan-preview{min-height:68px}
 @media(max-width:650px){.two-way-methods{grid-template-columns:1fr}}
+
+.retirement-asset-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.retirement-asset-cards .panel{min-width:0}.retirement-asset-cards ul{padding-left:1.25rem}@media(max-width:600px){.retirement-asset-cards{grid-template-columns:1fr}}
