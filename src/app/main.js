@@ -189,8 +189,9 @@ function renderOalaMinimumResult(){
  const reasons={INCOME:'目前收入或年金試算入息超過財務限額，暫無合適安排。',FUNDS:'現有資產不足以安排所需最低保費。',PRODUCT_LIMIT:'所需保費超出產品支援範圍。',SCENARIO:'官方年金資料未能支援此情境。',INCOMPLETE:'資料未完整。',PREMIUM_INVALID:'產品保費未能通過驗證。',MANUAL_PREMIUM_OUT_OF_RANGE:'手動金額超出可行範圍，請修改或恢復最低金額。'};
  const eligibleBefore=r.assessment?.before?.within;
  const before=assessment({household:o.household,assets:o.currentAssets,income:o.currentMonthlyIncome,premium:null,issueAge:age,gender:o.gender??'F',mode:o.accumulation??'immediate',policyYear:o.accumulation==='deferred'?6:1,fx:getDisplayFxRate()});
- const bankText=formatRunway(r.bank,r.maxMonths);
- const afterText=r.minimalAvailable&&r.selectedPremium!=null?formatRunway(r.annuity,r.maxMonths):'未有有效年金安排';
+ const runwayText=value=>value?.available&&value.noShortfall?`至100歲仍未耗盡（${Math.floor(r.maxMonths/12)}年）`:formatRunway(value,r.maxMonths);
+ const bankText=runwayText(r.bank);
+ const afterText=r.minimalAvailable&&r.selectedPremium!=null?runwayText(r.annuity):'未有有效年金安排';
  const bankRemaining=r.bank?.available&&!r.bank.exhausted?hkd(r.bank.remaining):'HK$0';
  const afterRemaining=r.annuity?.available&&!r.annuity.exhausted?hkd(r.annuity.remaining):'HK$0';
  const principalPreserved=r.annuity?.available&&!r.annuity.exhausted&&r.annuity.remaining>=r.after-0.01;
