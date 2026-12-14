@@ -17,3 +17,10 @@ jobs:
       - run: npm run build
       - run: node tests/retirement-journey.browser.cjs
       - run: node tests/oala-journey.browser.cjs
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: everbliss-review-screenshots
+          path: qa-screenshots/
+          if-no-files-found: ignore
