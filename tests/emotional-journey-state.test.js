@@ -17,3 +17,14 @@ test('existing multi-selections survive migration including an empty selection',
   }
   assert.deepEqual(createInitialState().incomeSources, []);
 });
+
+test('OALA accepts zero existing monthly income and preserves distinct conditional runway outcomes', async () => {
+  const { minimumOalaScenario } = await import('../src/app/oala-minimum-journey.js');
+  const scenario = minimumOalaScenario({age:65,household:'single',assets:2000000,income:0,monthlySpending:20000,bankAnnualInterestPct:0,gender:'F',mode:'immediate',fx:7.8});
+  assert.equal(scenario.available,true);
+  assert.equal(scenario.minimalAvailable,true);
+  assert.equal(scenario.bank.months,100);
+  assert.ok(scenario.annuity.available);
+  assert.ok(scenario.guaranteedOnly.available);
+  assert.notEqual(scenario.monthlyAllowance,0);
+});

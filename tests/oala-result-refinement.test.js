@@ -86,7 +86,7 @@ test('runway comparison displays age-100 cap and remaining bank balance on both 
  assert.match(result,/無投入年金計劃/);
  assert.match(result,/加入年金計劃後/);
  assert.match(result,/至100歲預計剩餘資產/);
- assert.match(result,/bankRemaining=r\.bank\?\.available/);
+ assert.match(result,/bankRemaining=comparableBank\?\.available/);
  assert.match(result,/afterRemaining=r\.annuity\?\.available/);
  assert.match(result,/principalPreserved=r\.annuity/);
  assert.match(result,/r\.annuity\.remaining>=r\.after/);

@@ -7,9 +7,9 @@ import { validatePlanPremiumHkd } from '../src/app/plan-input.js';
 
 const source=fs.readFileSync('src/app/main.js','utf8');
 function section(a,b){const i=source.indexOf('function '+a+'('),j=source.indexOf('function '+b+'(',i+1);assert.ok(i>=0&&j>i);return source.slice(i,j);}
-test('concept now follows concern before liquidity',()=>{
- assert.match(source,/const stepOrder = \["concern", "concept", "liquidity", "timing", "plan", "result", "summary"\]/);
- assert.match(source,/if\(field==="concern"\)\{state\.journeyStep="concept";state\.page="concept";\}/);
+test('conversation stages precede the existing concept and liquidity pages',()=>{
+ assert.match(source,/const stepOrder = \["concern", "sources", "reflection", "importance", "concept", "liquidity", "timing", "plan", "result", "summary"\]/);
+ assert.match(source,/data-multi-choice/);
  const concept=section('renderConcept','renderTiming');
  assert.match(concept,/收入 → 累積財富/);
  assert.match(concept,/部分資產 → 每月現金流／長糧/);
