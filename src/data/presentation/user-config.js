@@ -73,7 +73,7 @@ export const DEFAULT_USER_PRESENTATION = Object.freeze({
   "home.heroSupport": "退休前累積財富；退休後，讓財富持續為你提供長糧。",
   "home.note": "計劃月入可能包括額外每月收入；額外收入並非保證。試算並非保單建議書、承保結果或政府資格確認。",
   "j01.lead": "先由你最在意的事情開始，暫時唔會作出產品建議。",
-  "j01.concernChoices": ["活得耐，現金慢慢減少", "退休後每月收入唔穩定", "健康轉差增加生活負擔", "唔想將財務問題留俾家人"],
+  "j01.concernChoices": ["生活開支愈來愈高", "每月沒有收入", "成為子女的負擔", "退休資產愈用愈少"],
   "j02.explanation": "計算退休生活費扣除已有穩定收入後，仍需準備的每月退休收入。",
   "j02.spendingHelper": "例如日常開支、休閒和家庭支援。",
   "j02.existingIncomeHelper": "例如已安排的退休金或穩定租金；MPF 未安排成月入前不當作月入。",
