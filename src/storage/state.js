@@ -102,7 +102,7 @@ export async function saveLastKnownGoodProductConfig(config) {
 
 export function createInitialState() {
   return {
-    page: "home", journeyStep: "concern", concern: null,
+    page: "home", journeyStep: "concern", concern: null, concerns: [], incomeSources: [], incomeImportance: null,
     desiredMonthlySpending: 0, existingStableIncome: 0, bankAnnualInterestPct: 0,
     totalRetirementAssets: 0, liquidReserve: 0, liquidReserveMode: "amount", liquidReserveMonths: 12, liquidReserveYears: null, liquidReserveUnknown: false,
     issueAge: 60, gender: "F", premiumHkd: 0, planCalculationMode: "premium", desiredLifetimeMonthlyHkd: 0, journeyDesiredPensionHkd: 0, manualPremium: false, manualPension: false, scenarioReady: false, accumulation: "immediate",
