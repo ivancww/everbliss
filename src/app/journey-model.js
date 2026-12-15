@@ -40,6 +40,8 @@ export function cumulativeScheduledIncome(schedule, policyYear) {
 // Translate removed pages and legacy reserve units without replacing living expenses.
 export function migrateRetirementJourney(saved = {}) {
   const result = { ...saved };
+  if (!Array.isArray(result.concerns)) result.concerns = result.concern ? [result.concern] : [];
+  if (!Array.isArray(result.incomeSources)) result.incomeSources = [];
   if (result.page === "income") result.page = "liquidity";
   if (result.journeyStep === "income") result.journeyStep = "liquidity";
   if (result.liquidReserveMode === "years" || result.liquidReserveMode === "months") {

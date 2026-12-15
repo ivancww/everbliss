@@ -98,3 +98,28 @@
  .oala-premium-editor{display:block}
  .oala-premium-buttons{justify-content:space-between;margin-top:12px}
 }
+
+/* Locally bundled generated retirement photography, shared across the journey. */
+.scenario-choice { display:flex; flex-direction:column; padding:0; overflow:hidden; text-align:left; }
+.scenario-choice .choice-label { display:flex; align-items:center; gap:.7rem; padding:1rem; width:100%; }
+.scenario-image,.scenario-hero { background-image:url('../../assets/retirement-scenarios.webp'); background-size:400% 300%; background-repeat:no-repeat; }
+.scenario-image { width:100%; aspect-ratio: 1.35; display:block; background-size:400% auto; }
+.scenario-hero { width:100%; height:clamp(180px,30vw,320px); border-radius:18px; margin:1rem 0; }
+.scenario-benefits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.scenario-benefit { overflow:hidden; border:1px solid #dce5eb; border-radius:16px; background:#fff; }
+.scenario-benefit h2 { font-size:1.05rem; padding:0 1rem; }
+.scene-0 { background-position:0% 0%; }
+.scene-1 { background-position:33.333% 0%; }
+.scene-2 { background-position:66.667% 0%; }
+.scene-3 { background-position:100% 0%; }
+.scene-4 { background-position:0% 50%; }
+.scene-5 { background-position:33.333% 50%; }
+.scene-6 { background-position:66.667% 50%; }
+.scene-7 { background-position:100% 50%; }
+.scene-8 { background-position:0% 100%; }
+.scene-9 { background-position:33.333% 100%; }
+.scene-10 { background-position:66.667% 100%; }
+.scene-11 { background-position:100% 100%; }
+@media (max-width:480px){.scenario-benefits {grid-template-columns:repeat(2,minmax(0,1fr));}.scenario-benefit h2 {font-size:.95rem;}}
+
+@media (max-width:600px){.scenario-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.scenario-choice .choice-label{padding:.75rem;font-size:.95rem}}

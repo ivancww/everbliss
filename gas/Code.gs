@@ -58,6 +58,7 @@ function doPost(e) {
     if (body.action==='exchangeAdminSession') return json_(exchangeAdminSession_(body));
     if (body.action==='getAdminOfficialDataset') return json_(adminGetDataset_(body));
     if (body.action==='publishDataset') return json_(adminPublish_(body));
+    if (body.action==='publishJourneyPresentation') return json_(adminPublishJourney_(body));
     return json_(publicAction_(String(body.action || 'getOfficialDataset')));
   } catch (err) { return json_({success:false,error:safeError_(err)}); }
 }
@@ -66,6 +67,7 @@ function publicAction_(action) {
   switch(action) {
     case 'health': return {success:true,appId:EB.APP_ID,service:'EverBliss Official Data API',mode:'PRODUCTION_BACKEND',spreadsheet:spreadsheet_().getName(),timestamp:new Date().toISOString()};
     case 'getProductConfig': return {success:true,productConfig:readProductConfig_()};
+    case 'getJourneyPresentation': return {success:true,presentation:readJourneyPresentation_()};
     case 'getDatasetMeta': return {success:true,datasetMeta:readDatasetMeta_()};
     case 'getIncomeRates': ensurePublished_(); return {success:true,incomeRates:readIncomeRates_()};
     case 'getSurrenderMultipliers': ensurePublished_(); return {success:true,surrenderMultipliers:readSurrender_()};
@@ -75,6 +77,64 @@ function publicAction_(action) {
     default: throw Error('ACTION_NOT_ALLOWED');
   }
 }
+
+// Presentation is separate from product data. A missing or malformed Sheet fails
+// closed and leaves the application on its previously cached or bundled defaults.
+function readJourneyPresentation_() {
+  const sheet = spreadsheet_().getSheetByName('旅程呈現');
+  if (!sheet) throw Error('JOURNEY_PRESENTATION_SHEET_MISSING');
+  const rows = sheet.getDataRange().getValues();
+  const allowed = ['concerns','incomeSources','questions','sourcesLead','reflectionLead','importanceTitle','importanceLead','oalaTitle','oalaLead','benefits','benefitsLead','retirementRouting','oalaRouting','imageAsset','concernScenes','incomeScenes','benefitScenes','concernTitle','sourcesTitle','reflectionTitle','oalaInputsTitle','oalaResultTitle','oalaBenefitsTitle','oalaSupport','importanceChoices','heroScene'];
+  const values = {};
+  rows.slice(1).forEach(row => {
+    const key = text_(row[0]);
+    if (!allowed.includes(key)) return;
+    if (Object.prototype.hasOwnProperty.call(values,key)) throw Error('JOURNEY_PRESENTATION_DUPLICATE:'+key);
+    try { values[key] = JSON.parse(String(row[1])); }
+    catch (_) { throw Error('JOURNEY_PRESENTATION_INVALID:'+key); }
+  });
+  if (allowed.some(key=>!Object.prototype.hasOwnProperty.call(values,key))) throw Error('JOURNEY_PRESENTATION_INCOMPLETE');
+  return { schema:'everbliss-journey-presentation-v1', values };
+}
+
+// Journey content shares the existing App-bound Admin proof and Sheet. Updates
+// compare the full previous payload, validate, write atomically, read back and
+// restore previous cells if any write or verification fails.
+function validateJourneyPresentation_(v) {
+  const list = (a,n) => Array.isArray(a) && a.length===n && a.every(x=>typeof x==='string' && x.trim() && x.length<=500);
+  const scenes = a => Array.isArray(a) && a.length===4 && a.every(x=>Number.isInteger(x)&&x>=0&&x<=11);
+  const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&new Set(a).size===b.length&&b.every(x=>a.includes(x));
+  if(!v || !['concerns','incomeSources','questions','benefits'].every(k=>list(v[k],4))) throw Error('JOURNEY_LIST_INVALID');
+  if(!['sourcesLead','reflectionLead','importanceTitle','importanceLead','oalaTitle','oalaLead','benefitsLead','concernTitle','sourcesTitle','reflectionTitle','oalaInputsTitle','oalaResultTitle','oalaBenefitsTitle','oalaSupport'].every(k=>typeof v[k]==='string'&&v[k].trim()&&v[k].length<=500))throw Error('JOURNEY_TEXT_INVALID');
+  if(!same(v.retirementRouting,['concern','sources','reflection','importance','concept','liquidity','timing','plan','result','summary'])||!same(v.oalaRouting,['oalaPitch','oalaInputs','oalaResult','oalaBenefits']))throw Error('JOURNEY_ROUTE_INVALID');
+  const pos=x=>v.retirementRouting.indexOf(x), sequence=['reflection','importance','concept','liquidity','timing','plan','result','summary'];
+  if(pos('concern')>pos('reflection')||pos('sources')>pos('reflection')||sequence.some((x,i)=>i>0&&pos(sequence[i-1])>pos(x))||v.oalaRouting.some((x,i)=>x!==['oalaPitch','oalaInputs','oalaResult','oalaBenefits'][i]))throw Error('JOURNEY_ROUTE_ORDER_INVALID');
+  if(!list(v.importanceChoices,3)||!Number.isInteger(v.heroScene)||v.heroScene<0||v.heroScene>11)throw Error('JOURNEY_PRESENTATION_INVALID');
+  if(v.imageAsset!=='./assets/retirement-scenarios.webp'||!['concernScenes','incomeScenes','benefitScenes'].every(k=>scenes(v[k])))throw Error('JOURNEY_IMAGE_INVALID');
+}
+function adminPublishJourney_(body) { return withLock_(()=>{
+  const session=requireAdmin_(body,'official-write');
+  const before=readJourneyPresentation_().values;
+  if(JSON.stringify(body.expectedValues)!==JSON.stringify(before))return {success:false,status:'CONFLICT'};
+  const next=body.values;validateJourneyPresentation_(next);
+  const sh=requireSheet_('旅程呈現'), rows=sh.getDataRange().getValues(), backups=[];
+  rows.slice(1).forEach((row,i)=>{const key=text_(row[0]);if(Object.hasOwn(before,key)){if(!Object.hasOwn(next,key))throw Error('JOURNEY_KEY_MISSING:'+key);backups.push({row:i+2,key,old:row[1],value:JSON.stringify(next[key])});}});
+  if(backups.length!==Object.keys(before).length)throw Error('JOURNEY_ROWS_INVALID');
+  const audit=snapshotAuditState_();let auditAttempted=false;
+  try{
+    backups.forEach(b=>sh.getRange(b.row,2).setValue(b.value));
+    const after=readJourneyPresentation_().values;validateJourneyPresentation_(after);
+    if(JSON.stringify(after)!==JSON.stringify(next))throw Error('JOURNEY_READBACK_MISMATCH');
+    const changes=backups.filter(b=>String(b.old)!==b.value).map(b=>({change:{domain:'journey',recordId:b.key,field:'value',newValue:b.value},backup:{old:b.old}}));
+    auditAttempted=true;appendAudit_(changes,'journey','journey','',session,audit);
+    return {success:true,status:'PUBLISHED',presentation:{schema:'everbliss-journey-presentation-v1',values:after}};
+  }catch(err){
+    let failed=false;try{if(auditAttempted)restoreAuditState_(audit);}catch(_){failed=true;}
+    backups.forEach(b=>{try{sh.getRange(b.row,2).setValue(b.old);}catch(_){failed=true;}});
+    try{if(JSON.stringify(readJourneyPresentation_().values)!==JSON.stringify(before)||!verifyAuditState_(audit))failed=true;}catch(_){failed=true;}
+    if(failed)throw Error('JOURNEY_ROLLBACK_FAILED:'+safeError_(err));throw err;
+  }
+}); }
 
 function readProductConfig_() {
   const sheet=requireSheet_(EB.SHEETS.PRODUCT_CONFIG), values=sheet.getDataRange().getValues(), out={};
@@ -207,7 +267,8 @@ function requireAdmin_(body,operation) {
   verifyPlatformAdminSession_(s.adminSessionProof,operation,s.expiresAt);
   return {sessionId:id,appId:s.appId,expiresAt:s.expiresAt,subject:'AVA Admin'};
 }
-function adminGetDataset_(body) { const s=requireAdmin_(body,'official-read');return{success:true,appId:EB.APP_ID,adminAuthorized:true,contract:EB.ADMIN_CONTRACT,sessionExpiresAt:s.expiresAt,dataset:{productConfig:readProductConfig_(),incomeRates:readIncomeRates_(),canonicalIncomeRates:readCanonicalIncomeRates_(),surrenderMultipliers:readSurrender_(),deathMultipliers:readDeath_(),officialSources:readSources_(),datasetMeta:readDatasetMeta_(),auditLog:readAuditLog_()}}; }
+function readJourneyPresentationOptional_(){try{return readJourneyPresentation_();}catch(_){return null;}}
+function adminGetDataset_(body) { const s=requireAdmin_(body,'official-read');return{success:true,appId:EB.APP_ID,adminAuthorized:true,contract:EB.ADMIN_CONTRACT,sessionExpiresAt:s.expiresAt,dataset:{journeyPresentation:readJourneyPresentationOptional_(),productConfig:readProductConfig_(),incomeRates:readIncomeRates_(),canonicalIncomeRates:readCanonicalIncomeRates_(),surrenderMultipliers:readSurrender_(),deathMultipliers:readDeath_(),officialSources:readSources_(),datasetMeta:readDatasetMeta_(),auditLog:readAuditLog_()}}; }
 function readAuditLog_() { const sh=requireSheet_(EB.SHEETS.AUDIT), rows=sh.getDataRange().getValues().slice(1).filter(r=>r.some(v=>v!==''&&v!==null)).slice(-200); return rows.map(r=>({timestamp:text_(r[0]),admin_session_id:text_(r[1]),operation:text_(r[2]),domain:text_(r[3]),record_id:text_(r[4]),old_value:text_(r[5]),new_value:text_(r[6]),dataset_version_before:text_(r[7]),dataset_version_after:text_(r[8]),source_sha:text_(r[9])})); }
 function adminPublish_(body) { return withLock_(()=>{const s=requireAdmin_(body,'official-write');return publish_(body,s);}); }
 function publish_(body,session) {
