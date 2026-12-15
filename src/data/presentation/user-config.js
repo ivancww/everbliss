@@ -139,9 +139,9 @@ export function normalizeUserPresentationConfig(input) {
   return { schema: USER_CONFIG_SCHEMA, schemaVersion: 3, layer: "USER_OVERRIDE", values };
 }
 
-export function resolveUserPresentation(input) {
+export function resolveUserPresentation(input, cloudValues = {}) {
   const config = normalizeUserPresentationConfig(input);
-  return { ...DEFAULT_USER_PRESENTATION, ...config.values };
+  return { ...DEFAULT_USER_PRESENTATION, ...cloudValues, ...config.values };
 }
 
 export function updatePresentationValue(values, path, value) {

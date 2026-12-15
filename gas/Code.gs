@@ -66,6 +66,7 @@ function publicAction_(action) {
   switch(action) {
     case 'health': return {success:true,appId:EB.APP_ID,service:'EverBliss Official Data API',mode:'PRODUCTION_BACKEND',spreadsheet:spreadsheet_().getName(),timestamp:new Date().toISOString()};
     case 'getProductConfig': return {success:true,productConfig:readProductConfig_()};
+    case 'getJourneyPresentation': return {success:true,presentation:readJourneyPresentation_()};
     case 'getDatasetMeta': return {success:true,datasetMeta:readDatasetMeta_()};
     case 'getIncomeRates': ensurePublished_(); return {success:true,incomeRates:readIncomeRates_()};
     case 'getSurrenderMultipliers': ensurePublished_(); return {success:true,surrenderMultipliers:readSurrender_()};
@@ -74,6 +75,25 @@ function publicAction_(action) {
     case 'getHKAnnuityRates': return getHKAnnuityRates_();
     default: throw Error('ACTION_NOT_ALLOWED');
   }
+}
+
+// Presentation is separate from product data. A missing or malformed Sheet fails
+// closed and leaves the application on its previously cached or bundled defaults.
+function readJourneyPresentation_() {
+  const sheet = spreadsheet_().getSheetByName('旅程呈現');
+  if (!sheet) throw Error('JOURNEY_PRESENTATION_SHEET_MISSING');
+  const rows = sheet.getDataRange().getValues();
+  const allowed = ['concerns','incomeSources','questions','sourcesLead','reflectionLead','importanceTitle','importanceLead','oalaTitle','oalaLead','benefits','benefitsLead','retirementRouting','oalaRouting','imageAsset','concernScenes','incomeScenes','benefitScenes'];
+  const values = {};
+  rows.slice(1).forEach(row => {
+    const key = text_(row[0]);
+    if (!allowed.includes(key)) return;
+    if (Object.prototype.hasOwnProperty.call(values,key)) throw Error('JOURNEY_PRESENTATION_DUPLICATE:'+key);
+    try { values[key] = JSON.parse(String(row[1])); }
+    catch (_) { throw Error('JOURNEY_PRESENTATION_INVALID:'+key); }
+  });
+  if (allowed.some(key=>!Object.prototype.hasOwnProperty.call(values,key))) throw Error('JOURNEY_PRESENTATION_INCOMPLETE');
+  return { schema:'everbliss-journey-presentation-v1', values };
 }
 
 function readProductConfig_() {
