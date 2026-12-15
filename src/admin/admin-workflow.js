@@ -1,4 +1,5 @@
 export const ADMIN_DOMAINS = Object.freeze([
+  { id: "journey", label: "旅程呈現", sheet: "旅程呈現" },
   { id: "product", label: "產品設定", sheet: "ProductConfig" },
   { id: "income", label: "Income Rates", sheet: "IncomeRates" },
   { id: "surrender", label: "退保乘數", sheet: "SurrenderMultipliers" },

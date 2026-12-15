@@ -7,8 +7,11 @@ export function validateCloudJourney(payload) {
   const v=payload?.presentation?.values;
   if(payload?.success!==true || payload.presentation?.schema!=='everbliss-journey-presentation-v1' || !v) return null;
   if(!['concerns','incomeSources','questions','benefits'].every(k=>stringArray(v[k],4))) return null;
-  if(!['sourcesLead','reflectionLead','importanceTitle','importanceLead','oalaTitle','oalaLead','benefitsLead'].every(k=>typeof v[k]==='string'&&v[k].trim()&&v[k].length<=500)) return null;
+  if(!['sourcesLead','reflectionLead','importanceTitle','importanceLead','oalaTitle','oalaLead','benefitsLead','concernTitle','sourcesTitle','reflectionTitle','oalaInputsTitle','oalaResultTitle','oalaBenefitsTitle','oalaSupport'].every(k=>typeof v[k]==='string'&&v[k].trim()&&v[k].length<=500)) return null;
   if(!sameMembers(v.retirementRouting,expectedRetirement) || !sameMembers(v.oalaRouting,expectedOala)) return null;
+  const order=v.retirementRouting;const pos=x=>order.indexOf(x);
+  if(pos('concern')>pos('reflection')||pos('sources')>pos('reflection')||['reflection','importance','concept','liquidity','timing','plan','result','summary'].some((x,i,a)=>i>0&&pos(a[i-1])>pos(x))||v.oalaRouting.some((x,i)=>x!==expectedOala[i]))return null;
+  if(!stringArray(v.importanceChoices,3)||!Number.isInteger(v.heroScene)||v.heroScene<0||v.heroScene>11)return null;
   if(v.imageAsset!=='./assets/retirement-scenarios.webp' || !['concernScenes','incomeScenes','benefitScenes'].every(k=>sceneArray(v[k],4)))return null;
   return structuredClone(v);
 }

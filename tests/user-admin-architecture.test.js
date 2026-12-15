@@ -83,7 +83,7 @@ test("Front resolves presentation only and keeps Official calculator layer indep
 });
 
 test("Admin domains expose product, income, surrender, death, sources, dataset and read-only audit", () => {
-  assert.deepEqual(ADMIN_DOMAINS.map(item => item.id), ["product", "income", "surrender", "death", "sources", "dataset", "audit"]);
+  assert.deepEqual(ADMIN_DOMAINS.map(item => item.id), ["journey", "product", "income", "surrender", "death", "sources", "dataset", "audit"]);
   let draft = createAdminDraft({ datasetMeta: { dataset_version: "v4" } });
   assert.equal(draft.baseVersion, "v4");
   draft = addAdminDraftChange(draft, { domain: "product", recordId: "hkd_per_usd_calculation_rate", field: "value", oldValue: 7.8, newValue: 7.81 });
