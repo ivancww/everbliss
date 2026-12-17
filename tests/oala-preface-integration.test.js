@@ -16,7 +16,7 @@ test('home has two independent destinations with no OALA gate in retirement conc
 });
 test('OALA starts with requirements before inputs, while cashflow keeps original field sequence',()=>{
  const intro=segment('renderOalaIntro','oalaMinimumInput');
- const inputs=segment('renderOalaInputs','renderOalaMinimumResult');
+ const inputs=segment('renderOalaInputs','renderOalaSettings');
  const plan=segment('renderPlan','getDisplayFxRate');
  assert.match(intro,/社署財務限額/);
  assert.match(intro,/oalaNotes\(\)/);
@@ -25,20 +25,16 @@ test('OALA starts with requirements before inputs, while cashflow keeps original
  assert.match(inputs,/data-oala="age"/);
  assert.match(inputs,/現有可評估資產/);
  assert.match(inputs,/現有每月收入/);
- assert.match(inputs,/每月生活開支/);
+ assert.doesNotMatch(inputs,/每月生活開支|銀行年利率|data-oala="gender"/);
  assert.match(inputs,/data-action="oala-results"/);
  assert.doesNotMatch(plan,/renderIntegratedOalaInputs\(\)/);
 });
-test('OALA defaults to the minimum while allowing a separately validated manual premium',()=>{
- const result=segment('renderOalaMinimumResult','renderOala');
- const inputs=segment('renderOalaInputs','renderOalaAgeIncome');
- assert.match(result,/r\.minimum/);
- assert.match(result,/最低可行年金保費/);
- assert.match(result,/data-action="oala-apply-premium"/);
- assert.match(result,/data-action="oala-reset-premium"/);
- assert.match(result,/oala-half-cards/);
- assert.match(result,/renderOalaAgeIncome\(r\)/);
- assert.doesNotMatch(inputs,/proposedPremium|accept-ideal|idealDraft/);
+test('OALA shows minimum and editable premium without the removed comparison cards',()=>{
+ const result=segment('renderOalaMinimumResult','updateOalaProjectionView');
+ assert.match(result,/a\.range\.min/);
+ assert.match(result,/data-oala-custom-premium/);
+ assert.match(result,/data-oala-range/);
+ assert.doesNotMatch(result,/oala-half-cards|oala-apply-premium|oala-reset-premium/);
 });
 test('retirement and OALA calculations have independent age and asset inputs',()=>{
  const input=segment('oalaMinimumInput','renderOalaInputs');
@@ -110,7 +106,7 @@ test('OALA promotional opener precedes eligibility requirements and never promis
 
 test('retirement feature service hints remain while the OALA service card is removed',()=>{
  const plan=segment('renderPlan','getDisplayFxRate');
- const oala=segment('renderOalaMinimumResult','renderOala');
+ const oala=segment('renderOalaMinimumResult','updateOalaProjectionView');
  const hints=segment('renderPremiumFeatureHints','renderIntegratedOalaRange');
  assert.match(plan,/renderRetirementPlanPreview\(\)/);
  const badge=segment('renderRetirementPremiumBadge','renderRetirementPlanPreview');
@@ -121,9 +117,11 @@ test('retirement feature service hints remain while the OALA service card is rem
  assert.match(hints,/US\$250,000/);
  assert.match(hints,/AIA 官方產品簡介/);
 });
-test('already eligible OALA applicants are told the annuity is optional',()=>{
- const result=segment('renderOalaMinimumResult','renderOala');
- assert.match(result,/r\.assessment\?\.before\?\.within/);
- assert.match(result,/申請津貼本身毋須購買年金/);
- assert.match(result,/只係額外收入安排示例/);
+test('OALA summary uses the selected scenario and provides PNG sharing',()=>{
+ const result=segment('oalaCustomerData','renderOalaBenefits');
+ assert.match(result,/projectOalaYear/);
+ assert.match(result,/額外收入/);
+ assert.match(result,/poster-share/);
+ assert.match(result,/poster-download/);
+ assert.match(source,/data-action="oala-summary"/);
 });

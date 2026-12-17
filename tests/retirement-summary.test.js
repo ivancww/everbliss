@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculateOutcome} from '../src/calculations/full-outcomes.js';
-import {summaryCashflows, cashflowRows, cashflowNote} from '../src/app/retirement-summary.js';
+import {summaryCashflows, cashflowRows} from '../src/app/retirement-summary.js';
 
 for (const mode of ['immediate','deferred']) {
   test('customer cashflow uses actual ' + mode + ' payment years and separates extra income',()=>{
@@ -13,8 +13,9 @@ for (const mode of ['immediate','deferred']) {
     assert.equal(flows.later.totalAnnual,flows.later.guaranteedAnnual+flows.later.extraAnnual);
     assert.ok(Math.abs(flows.later.totalMonthly*12-flows.later.totalAnnual)<0.00001);
     assert.match(cashflowRows(flows)[0][1],/保證收入.*／年/);
-    assert.match(cashflowRows(flows)[1][1],/非保證額外收入/);
-    assert.equal(cashflowNote(flows).includes('首5年不派發'),mode==='deferred');
+    assert.match(cashflowRows(flows)[1][1],/額外收入/);
+    assert.match(cashflowRows(flows)[0][0],mode==='deferred'?/首3年/:/首7年/);
+    assert.equal(cashflowRows(flows)[0][1].includes('保單第6–7年'),mode==='deferred');
   });
 }
 test('invalid outcomes and exchange rates cannot produce a cashflow poster',()=>{

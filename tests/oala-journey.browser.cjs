@@ -3,19 +3,56 @@ const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const http=require('node:http');
 async function ready(){for(let i=0;i<100;i++){try{await new Promise((ok,no)=>http.get('http://127.0.0.1:4173/',r=>{r.resume();ok()}).on('error',no));return}catch{await new Promise(r=>setTimeout(r,100))}}throw Error('server unavailable')}
-async function run(browser,name,viewport){const ctx=await browser.newContext({viewport,serviceWorkers:'block'}),page=await ctx.newPage();try{
- await page.goto('http://127.0.0.1:4173/');await page.locator('.home-card-oala').click();await page.locator('[data-action=oala-inputs]').click();
- await page.locator('#oala-currentAssets').fill('2000000');await page.locator('#oala-currentMonthlyIncome').fill('0');await page.locator('#oala-monthlySpending').fill('1000');await page.locator('[data-action=oala-results]').click();
- const panel=page.locator('.oala-minimum-panel');await panel.waitFor();if(process.env.CI){require('node:fs').mkdirSync('qa-screenshots',{recursive:true});await page.screenshot({path:`qa-screenshots/${name.replace(/ /g,'-')}-oala.png`,fullPage:true});}await page.getByText('目前試算保費：HK$1,585,000',{exact:true}).waitFor();
- const text=await page.locator('.oala-longevity').innerText();assert.match(text,/每月收入足夠至100歲/);assert.match(text,/假設每月持續獲批長者生活津貼/);assert.match(text,/並非保證收入/);
- assert.equal(await page.getByText('目前社署財務限額比較',{exact:true}).count(),0);
- const cards=await page.locator('.oala-minimum-panel .oala-half-cards > *').evaluateAll(es=>es.map(e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,width:e.getBoundingClientRect().width})));if(viewport.width>600){assert.equal(cards.length,2);assert.ok(Math.abs(cards[0].width-cards[1].width)<1);assert.ok(Math.abs(cards[0].y-cards[1].y)<1)}
- await page.locator('[data-oala-year="2"]').click();await page.locator('.oala-income-at-age').getByText('67歲 · 第2年').waitFor();assert.match(await page.locator('.oala-income-at-age').innerText(),/保證每月年金/);assert.match(await page.locator('.oala-income-at-age').innerText(),/非保證/);
- await page.locator('#oala-manual-premium').fill('1500000');await page.locator('[data-action=oala-apply-premium]').click();assert.equal(await page.locator('#notice-dialog').evaluate(el=>el.open),true);await page.locator('#notice-dialog [data-action=close-dialog]').click();
- await page.locator('#oala-manual-premium').fill('2500000');await page.locator('[data-action=oala-apply-premium]').click();assert.equal(await page.locator('#notice-dialog').evaluate(el=>el.open),true);await page.locator('#notice-dialog [data-action=close-dialog]').click();
- await page.locator('#oala-manual-premium').fill('1600000');await page.locator('[data-action=oala-apply-premium]').click();await page.getByText('目前試算保費：HK$1,600,000',{exact:true}).waitFor();await page.locator('[data-action=oala-reset-premium]').click();await page.getByText('目前試算保費：HK$1,585,000',{exact:true}).waitFor();
- await page.locator('[data-action=oala-inputs]').last().click();await page.locator('#oala-monthlySpending').fill('20000');await page.locator('[data-action=oala-results]').click();await page.locator('.oala-longevity').waitFor();assert.doesNotMatch(await page.locator('.oala-longevity').innerText(),/每月收入足夠至100歲/);assert.match(await page.locator('.oala-longevity').innerText(),/不足生活費的月份/);
- await page.locator('[data-action=oala-benefits]').click();await page.getByRole('heading',{name:'讓退休生活多一份安心'}).waitFor();assert.equal(await page.locator('.scenario-benefit').count(),4);if(process.env.CI)await page.screenshot({path:`qa-screenshots/${name.replace(/ /g,'-')}-benefits.png`,fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));console.log('PASS '+name+': OALA minimum, override, reset, age selector, conditional and insufficient income');
+async function run(browser,name,viewport){
+ const ctx=await browser.newContext({viewport}),page=await ctx.newPage();
+ try{
+ await page.goto('http://127.0.0.1:4173/');
+ await page.locator('.home-card-oala').click();
+ await page.locator('[data-action=oala-inputs]').click();
+ await page.locator('#oala-currentAssets').fill('2000000');
+ await page.locator('#oala-currentMonthlyIncome').fill('0');
+ await page.locator('[data-action=oala-results]').click();
+ await page.getByRole('heading',{name:'同一筆資產，如何制造長者生活津貼＋每月收入！？'}).waitFor();
+ assert.equal(await page.locator('.oala-half-cards').count(),0);
+ await page.locator('[data-oala-spending]').fill('10000');
+ await page.locator('[data-oala-year="1"]').click();
+ const first=await page.locator('.oala-before .projection-amount').innerText();
+ await page.locator('[data-oala-range]').evaluate(el=>{el.value='8';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ const later=await page.locator('.oala-before .projection-amount').innerText();
+ assert.ok(Number(later.replace(/\D/g,''))<Number(first.replace(/\D/g,'')));
+ assert.match(await page.locator('.oala-after').innerText(),/額外收入/);
+ assert.match(await page.locator('.oala-after').innerText(),/累積領取/);
+ await page.locator('[data-oala-mode=deferred]').click();
+ await page.waitForFunction(()=>document.querySelector('[data-oala-range]')?.value==='6');
+ assert.match(await page.locator('[data-oala-age-label]').innerText(),/71歲/);
+ await page.locator('[data-oala-mode=immediate]').click();
+ await page.waitForFunction(()=>document.querySelector('[data-oala-range]')?.value==='1');
+ await page.locator('[data-oala-custom-premium]').fill('1600000');
+ await page.locator('[data-action=oala-benefits]').click();
+ await page.locator('[data-action=oala-summary]').click();
+ await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
+ assert.match(await page.locator('.customer-summary').innerText(),/1,600,000/);
+ const pending=page.waitForEvent('download');await page.locator('[data-action=poster-download]').click();
+ const download=await pending;assert.match(download.suggestedFilename(),/長者生活津貼總結.png$/);
+ if(process.env.CI){require('node:fs').mkdirSync('qa-screenshots',{recursive:true});await page.screenshot({path:'qa-screenshots/'+name+'-oala-summary.png',fullPage:true});}
+ await page.locator('[data-action=oala-back]').click();
+ await page.locator('[data-action=oala-back]').click();
+ await page.locator('[data-oala-range]').waitFor();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ console.log('PASS '+name+': OALA projection, timing, custom premium and PNG');
+ }finally{await ctx.close()}
+}
+async function offline(browser){const ctx=await browser.newContext(),page=await ctx.newPage();try{
+ await page.goto('http://127.0.0.1:4173/');await page.locator('.home-card-oala').waitFor();
+ await page.evaluate(()=>navigator.serviceWorker.ready);await ctx.setOffline(true);await page.reload();
+ await page.locator('.home-card-oala').click();await page.locator('[data-action=oala-inputs]').click();
+ await page.getByRole('heading',{name:'了解長生津資格'}).waitFor();
+ assert.equal(await page.evaluate(async()=>!!await(await caches.open((await caches.keys()).find(x=>x.startsWith('everbliss-shell-')))).match('./src/app/oala-projection.js')),true);
+ console.log('PASS offline: OALA projection cached');
  }finally{await ctx.close()}}
-async function offline(browser){const ctx=await browser.newContext(),page=await ctx.newPage();try{await page.goto('http://127.0.0.1:4173/');await page.locator('.home-card-oala').waitFor();await page.evaluate(()=>navigator.serviceWorker.ready);await ctx.setOffline(true);await page.reload();await page.locator('.home-card-oala').click();await page.locator('[data-action=oala-inputs]').click();await page.getByRole('heading',{name:'了解現有資產安排'}).waitFor();const imageCached=await page.evaluate(async()=>!!await (await caches.open((await caches.keys()).find(x=>x.startsWith('everbliss-shell-')))).match('./assets/retirement-scenarios.webp'));assert.equal(imageCached,true);console.log('PASS offline: cached app and OALA navigation');}finally{await ctx.close()}}
-(async()=>{const server=spawn(process.execPath,['scripts/serve.js'],{stdio:'ignore'});let b;try{await ready();b=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});for(const [name,viewport] of [['iPad',{width:1024,height:768}],['mobile',{width:390,height:844}],['HONOR unfolded',{width:884,height:1104}]])await run(b,name,viewport);await offline(b)}finally{await b?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const server=spawn(process.execPath,['scripts/serve.js'],{stdio:'ignore'});let browser;
+ try{await ready();browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+ for(const [name,viewport] of [['iPad',{width:1024,height:768}],['mobile',{width:390,height:844}],['HONOR',{width:884,height:1104}]])await run(browser,name,viewport);
+ await offline(browser);
+ }finally{await browser?.close();server.kill()}
+})().catch(e=>{console.error(e);process.exitCode=1});
