@@ -51,3 +51,19 @@ test('native sharing starts during the click call and cancellation does not down
     else delete globalThis.navigator;
   }
 });
+
+test('custom OALA highlights apply the monthly suffix once and leave cumulative totals unsuffixed', async () => {
+  const written=[];
+  const context={measureText:v=>({width:v.length*12}),scale(){},beginPath(){},roundRect(){},fill(){},
+    createLinearGradient(){return {addColorStop(){}};},fillText:v=>written.push(v)};
+  const original=globalThis.document;
+  globalThis.document={createElement:()=>({getContext:()=>context,toBlob:(cb,type)=>cb(new Blob(['png'],{type}))})};
+  try {
+    await createRetirementPoster({title:'長者生活津貼及每月收入總結',rows:[],highlights:[
+      {label:'每月年金收入',amount:'HK$4,000',suffix:'／月',lines:[]},
+      {label:'累積領取年金',amount:'HK$48,000',suffix:'',lines:[]}]});
+    assert.ok(written.includes('HK$4,000／月'));
+    assert.ok(written.includes('HK$48,000'));
+    assert.ok(!written.includes('HK$4,000／月／月'));
+  } finally {globalThis.document=original;}
+});

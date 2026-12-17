@@ -381,7 +381,7 @@ function oalaCustomerData(){
   ['現有資產預計結餘',p.before===null?'未提供生活費':hkd(p.before)],
   ['加入年金後預計結餘',p.after===null?'未提供生活費':hkd(p.after)]];
  const highlights=[
-  {label:'每月年金收入',amount:hkd(p.guaranteedMonthly+p.extraMonthly)+'／月',
+  {label:'每月年金收入',amount:hkd(p.guaranteedMonthly+p.extraMonthly),suffix:'／月',
    lines:['保證收入 '+hkd(p.guaranteedMonthly)+' ＋ 額外收入 '+hkd(p.extraMonthly),
    hkd(p.guaranteedAnnual+p.extraAnnual)+'／年（保證 '+hkd(p.guaranteedAnnual)+' ＋ 額外 '+hkd(p.extraAnnual)+'）']},
   {label:'累積領取年金',amount:hkd(p.cumulativeGuaranteed+p.cumulativeExtra),suffix:'',
@@ -394,7 +394,7 @@ function renderOalaSummary(){
  if(!data)return oalaPathShell('4 / 4','客戶展示','<p>請返回完成有效試算。</p><button class="button" data-action="oala-results-page">返回試算</button>');
  return `<div class="journey-top"><button class="back-button" data-action="oala-back">${icon('back')} 返回</button><span class="progress-text">長者生活津貼 · 客戶展示</span></div>
  <section class="step-card"><div class="eyebrow">個人規劃 · 客戶總結</div><h1>${data.title}</h1>
- <div class="oala-summary-highlights">${data.highlights.map(c=>`<article class="panel"><h2>${html(c.label)}</h2><strong>${html(c.amount)}</strong>${c.lines.map(l=>`<p>${html(l)}</p>`).join('')}</article>`).join('')}</div>
+ <div class="oala-summary-highlights">${data.highlights.map(c=>`<article class="panel"><h2>${html(c.label)}</h2><strong>${html(c.amount+(c.suffix??''))}</strong>${c.lines.map(l=>`<p>${html(l)}</p>`).join('')}</article>`).join('')}</div>
  <div class="panel"><ul class="summary-list customer-summary">${data.rows.map(([k,v])=>`<li><span>${html(k)}</span><strong>${html(v)}</strong></li>`).join('')}</ul></div>
  <p class="summary-note" data-poster-status role="status"></p>
  <div class="button-row"><div class="summary-actions"><button class="button secondary" data-action="poster-download" disabled>下載 PNG</button><button class="button" data-action="poster-share" disabled>分享 PNG</button><button class="button secondary" data-action="home">完成</button></div></div></section>`;
