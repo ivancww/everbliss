@@ -26,14 +26,12 @@ export function summaryCashflows(outcome, hkdPerUsd) {
 export function cashflowRows(flows) {
   if (!flows) return [];
   const f = formatSummaryHkd;
+  const firstLabel = flows.deferred ? '每月現金流（首3年）' : '每月現金流（首7年）';
+  const timing = flows.deferred ? '領取第1–2年（保單第6–7年）；領取第3年起見下行。' : '';
   return [
-    ['每月現金流（首7年）', `${f(flows.first.guaranteedMonthly)}／月保證收入（${f(flows.first.guaranteedAnnual)}／年）`],
-    ['每月現金流（第8年以後）', `${f(flows.later.totalMonthly)}／月（保證 ${f(flows.later.guaranteedMonthly)} ＋ 非保證額外收入 ${f(flows.later.extraMonthly)}）` +
-      `\n${f(flows.later.totalAnnual)}／年（保證 ${f(flows.later.guaranteedAnnual)} ＋ 非保證額外收入 ${f(flows.later.extraAnnual)}）`]
+    [firstLabel, timing + f(flows.first.guaranteedMonthly) + '／月保證收入（' + f(flows.first.guaranteedAnnual) + '／年）'],
+    ['每月現金流（第8年以後）', f(flows.later.totalMonthly) + '／月（保證 ' + f(flows.later.guaranteedMonthly) +
+      ' ＋ 額外收入（浮動） ' + f(flows.later.extraMonthly) + '）\n' + f(flows.later.totalAnnual) +
+      '／年（保證 ' + f(flows.later.guaranteedAnnual) + ' ＋ 額外收入（浮動） ' + f(flows.later.extraAnnual) + '）']
   ];
-}
-
-export function cashflowNote(flows) {
-  return (flows?.deferred ? `首${flows.firstPaymentYear - 1}年不派發年金；以上首7年金額由第${flows.firstPaymentYear}年起適用。 ` : '') +
-    '第8年起的額外收入並非保證，實際金額可較高、較低，甚至為零。';
 }

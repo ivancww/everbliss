@@ -31,7 +31,7 @@ async function testJourney(browser,name,viewport){
  await page.locator('[data-plan-calculation=income]').click();assert.equal(await page.locator('#desiredLifetimeMonthlyHkd').inputValue(),'4,000');await next(page);await heading(page,'每月退休現金流',9);
  assert.match(await page.locator('[data-action=summary]').innerText(),/一鍵客戶總結/);
  await page.locator('[data-action=summary]').click();await heading(page,'退休現金流總結',10);assert.match(await page.locator('#app').innerText(),/未提供生活費/);
- assert.match(await page.locator('.customer-summary').innerText(),/非保證額外收入/);
+ assert.match(await page.locator('.customer-summary').innerText(),/額外收入（浮動）/);
  const downloadPromise=page.waitForEvent('download');await page.locator('[data-action=poster-download]').click();const download=await downloadPromise;
  assert.match(download.suggestedFilename(),/\.png$/);const png=await require('node:fs/promises').readFile(await download.path());assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  await back(page);await heading(page,'每月退休現金流',9);await back(page);await heading(page,'建立你的退休長糧',8);assert.equal(await page.locator('#desiredLifetimeMonthlyHkd').inputValue(),'4,000');

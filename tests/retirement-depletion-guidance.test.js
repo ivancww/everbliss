@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { simulateAssetRunway } from '../src/app/asset-runway.js';
 const source=fs.readFileSync('src/app/main.js','utf8');
 test('OALA focuses on sustained monthly income, not the post-premium asset runway alone',()=>{
- const oala=source.slice(source.indexOf('function renderOalaMinimumResult('),source.indexOf('function renderOala(){'));
+ const oala=source.slice(source.indexOf('function renderOalaDetailedResult('),source.indexOf('function renderOalaMinimumResult('));
  const retirement=source.slice(source.indexOf('function renderLiquidity('),source.indexOf('function renderPremiumFeatureHints('));
  assert.match(oala,/現有資產與參與年金後，分別可以維持多久/);
  assert.match(oala,/每月收入足夠至100歲/);

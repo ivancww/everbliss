@@ -65,7 +65,7 @@ test('income covers expenses through 100 only if the monthly assumed income is s
 
 test('visible OALA result has no discarded cards and restores age slider and manual premium actions',()=>{
  const intro=part('renderOalaIntro','oalaMinimumInput');
- const result=part('renderOalaMinimumResult','renderOala');
+ const result=part('renderOalaDetailedResult','renderOalaMinimumResult');
  const age=part('renderOalaAgeIncome','renderOalaMinimumResult');
  assert.doesNotMatch(intro,/年金保費可否獲社署相關資產處理/);
  assert.doesNotMatch(result,/目前社署財務限額比較|oala-premium-feature-hints/);
@@ -82,7 +82,7 @@ test('visible OALA result has no discarded cards and restores age slider and man
 });
 
 test('runway comparison displays age-100 cap and remaining bank balance on both 50-percent cards',()=>{
- const result=part('renderOalaMinimumResult','renderOala');
+ const result=part('renderOalaDetailedResult','renderOalaMinimumResult');
  assert.match(result,/無投入年金計劃/);
  assert.match(result,/加入年金計劃後/);
  assert.match(result,/至100歲預計剩餘資產/);
@@ -100,7 +100,7 @@ test('conditional allowance scenario never pretends its payments are guaranteed'
  assert.equal(r.conditionalAllowance,true);
  assert.ok(r.guaranteedOnly.available);
  assert.equal(r.annuity.available,true);
- const result=part('renderOalaMinimumResult','renderOala');
+ const result=part('renderOalaDetailedResult','renderOalaMinimumResult');
  assert.match(result,/假設持續獲批的長者生活津貼/);
  assert.match(result,/並非保證收入/);
 });
