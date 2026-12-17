@@ -123,3 +123,29 @@
 @media (max-width:480px){.scenario-benefits {grid-template-columns:repeat(2,minmax(0,1fr));}.scenario-benefit h2 {font-size:.95rem;}}
 
 @media (max-width:600px){.scenario-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.scenario-choice .choice-label{padding:.75rem;font-size:.95rem}}
+
+/* Preserve the square source tiles in the 4-by-3 retirement photo sheet. */
+.scenario-image,.scenario-hero{background-size:400% 300%;aspect-ratio:1;height:auto}
+.scenario-hero{width:min(100%,340px);display:block;margin:1rem auto}
+.importance-layout{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:center}
+.importance-layout .scenario-hero{width:100%;margin:0}
+.importance-layout .choice-grid{grid-template-columns:1fr}
+.scenario-choice{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);align-items:center}
+.scenario-choice .choice-label{padding:12px}
+.scenario-choice .scenario-image{align-self:center}
+.journey-progress-only{justify-content:flex-end}
+.step-card > .button-row,.content-page > .button-row{align-items:center}
+.button-row > .back-button{margin-right:auto;flex-shrink:0}
+.summary-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.customer-summary strong{white-space:pre-line;overflow-wrap:anywhere}
+.summary-note{font-size:14px;line-height:1.6;color:var(--muted)}
+@media(max-width:650px){
+  .importance-layout{grid-template-columns:1fr;gap:12px}
+  .importance-layout .scenario-hero{width:min(100%,280px);margin:auto}
+  .scenario-choice{grid-template-columns:1fr}
+  .scenario-choice .choice-label{padding:9px}
+  .step-card > .button-row,.content-page > .button-row{flex-wrap:wrap}
+  .summary-actions{justify-content:flex-start}
+  .customer-summary li{flex-direction:column;gap:5px}
+  .customer-summary strong{text-align:left}
+}
