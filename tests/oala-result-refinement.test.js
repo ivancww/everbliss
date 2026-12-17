@@ -63,48 +63,15 @@ test('income covers expenses through 100 only if the monthly assumed income is s
  assert.ok(insufficient.guaranteedOnly.available);
 });
 
-test('visible OALA result has no discarded cards and restores age slider and manual premium actions',()=>{
- const intro=part('renderOalaIntro','oalaMinimumInput');
- const result=part('renderOalaDetailedResult','renderOalaMinimumResult');
- const age=part('renderOalaAgeIncome','renderOalaMinimumResult');
- assert.doesNotMatch(intro,/年金保費可否獲社署相關資產處理/);
- assert.doesNotMatch(result,/目前社署財務限額比較|oala-premium-feature-hints/);
- assert.match(result,/data-action="oala-apply-premium"/);
- assert.match(result,/data-action="oala-reset-premium"/);
- assert.match(result,/oala-half-cards/);
- assert.match(result,/renderOalaAgeIncome\(r\)/);
- assert.match(age,/data-oala-year/);
- assert.match(age,/annualGuaranteedIncome/);
- assert.match(age,/annualDisplayedIncome/);
- assert.match(source,/state\.oala\.selectedPolicyYear=n\(oalaYearEl\.dataset\.oalaYear\)/);
- assert.match(css,/\.oala-half-cards\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
- assert.match(css,/\.oala-age-income \.oala-income-years\{display:flex;flex-wrap:nowrap;overflow-x:auto/);
+test('result puts the age and spending controls with the asset projection',()=>{
+ const result=part('renderOalaMinimumResult','updateOalaProjectionView');
+ assert.match(part('oalaModeControls','oalaProjectionContent'),/data-oala-mode/);
+ assert.match(result,/data-oala-range/);
+ assert.match(result,/data-oala-spending/);
+ assert.match(result,/data-oala-custom-premium/);
+ assert.doesNotMatch(result,/oala-half-cards/);
+ assert.match(result,/同一筆資產，如何制造長者生活津貼＋每月收入/);
 });
-
-test('runway comparison displays age-100 cap and remaining bank balance on both 50-percent cards',()=>{
- const result=part('renderOalaDetailedResult','renderOalaMinimumResult');
- assert.match(result,/無投入年金計劃/);
- assert.match(result,/加入年金計劃後/);
- assert.match(result,/至100歲預計剩餘資產/);
- assert.match(result,/bankRemaining=comparableBank\?\.available/);
- assert.match(result,/afterRemaining=r\.annuity\?\.available/);
- assert.match(result,/principalPreserved=r\.annuity/);
- assert.match(result,/r\.annuity\.remaining>=r\.after/);
- assert.match(result,/runwayText=value=>value\?\.available&&value\.noShortfall/);
- assert.match(result,/至100歲仍未耗盡/);
- assert.doesNotMatch(result,/oala-premium-feature-hints/);
- assert.match(css,/\.oala-minimum-panel \.result-hero \.label\{color:#fff/);
-});
-test('conditional allowance scenario never pretends its payments are guaranteed',()=>{
- const r=minimumOalaScenario(base);
- assert.equal(r.conditionalAllowance,true);
- assert.ok(r.guaranteedOnly.available);
- assert.equal(r.annuity.available,true);
- const result=part('renderOalaDetailedResult','renderOalaMinimumResult');
- assert.match(result,/假設持續獲批的長者生活津貼/);
- assert.match(result,/並非保證收入/);
-});
-
 // A deferred policy has no annuity in its first five years; later income alone cannot establish full-horizon coverage.
 test('deferred income must cover every month, including the five-year waiting period',()=>{
  const deferred=minimumOalaScenario({...base,mode:'deferred',monthlySpending:5000});

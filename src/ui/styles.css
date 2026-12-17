@@ -176,3 +176,20 @@
  .oala-pitch-images{gap:8px}
  .oala-pitch-images img{height:clamp(125px,38vw,240px)}
 }
+
+.oala-result-page .result-title-row h1{flex:1 1 350px}
+.oala-result-page .oala-minimum-panel .result-hero{margin-bottom:16px}
+.oala-spending{max-width:340px;margin:14px 0}
+.oala-age-range{width:100%;accent-color:var(--ava-color-primary,#3155aa);cursor:pointer}
+.oala-projection-cards,.oala-summary-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.oala-projection-cards>.panel,.oala-summary-highlights>.panel{margin:0;min-width:0;overflow-wrap:anywhere}
+.oala-projection-cards .oala-before{background:#edf6ef;color:#285d3a}
+.oala-projection-cards .oala-after,.oala-summary-highlights>.panel:last-child{background:#edf3ff}
+.projection-label{font-size:.9rem;color:var(--muted)}
+.projection-amount,.oala-summary-highlights .panel>strong{display:block;font-size:clamp(21px,3vw,34px);line-height:1.35;margin:8px 0}
+.projection-total{font-weight:700;border-top:1px solid #ccd9ec;padding-top:10px}
+.oala-longevity .oala-income-years{display:flex;overflow-x:auto;flex-wrap:nowrap;touch-action:pan-x;gap:8px;padding:10px 3px}
+.oala-longevity .oala-income-years .age-tile{flex:0 0 90px}
+#oala-premium-status:empty{display:none}
+#oala-premium-status{color:#a13a30}
+@media(max-width:600px){.oala-projection-cards,.oala-summary-highlights{grid-template-columns:1fr}}

@@ -13,7 +13,7 @@ for (const mode of ['immediate','deferred']) {
     assert.equal(flows.later.totalAnnual,flows.later.guaranteedAnnual+flows.later.extraAnnual);
     assert.ok(Math.abs(flows.later.totalMonthly*12-flows.later.totalAnnual)<0.00001);
     assert.match(cashflowRows(flows)[0][1],/保證收入.*／年/);
-    assert.match(cashflowRows(flows)[1][1],/額外收入（浮動）/);
+    assert.match(cashflowRows(flows)[1][1],/額外收入/);
     assert.match(cashflowRows(flows)[0][0],mode==='deferred'?/首3年/:/首7年/);
     assert.equal(cashflowRows(flows)[0][1].includes('保單第6–7年'),mode==='deferred');
   });

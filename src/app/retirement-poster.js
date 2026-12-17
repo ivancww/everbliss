@@ -1,6 +1,6 @@
 import {formatSummaryHkd} from './retirement-summary.js';
 
-export async function createRetirementPoster({title, rows, flows}) {
+export async function createRetirementPoster({title, rows, flows, highlights}) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
@@ -33,11 +33,12 @@ export async function createRetirementPoster({title, rows, flows}) {
       lines: ['每月保證收入 · ' + f(flows.first.guaranteedAnnual) + '／年',
         ...(flows.deferred ? ['領取第1–2年（保單第6–7年）；第3年起見下方'] : [])]},
     {label: '第8保單年起', amount: f(flows.later.totalMonthly),
-      lines: ['每月保證 ' + f(flows.later.guaranteedMonthly) + ' ＋ 額外收入（浮動） ' + f(flows.later.extraMonthly),
+      lines: ['每月保證 ' + f(flows.later.guaranteedMonthly) + ' ＋ 額外收入 ' + f(flows.later.extraMonthly),
         f(flows.later.totalAnnual) + '／年（保證 ' + f(flows.later.guaranteedAnnual) + ' ＋ 額外 ' + f(flows.later.extraAnnual) + '）']}
-  ].map(card => ({...card, lines:card.lines.flatMap(line => wrap(line, 586, 17, 500))})) : [];
+  ] : [];
+  const displayCards = (highlights || cards).map(card => ({...card, lines:card.lines.flatMap(line => wrap(line, 586, 17, 500))}));
   const cardHeight = card => 106 + card.lines.length * 25;
-  const height = 190 + cards.reduce((sum, card) => sum + cardHeight(card) + 12, 0)
+  const height = 190 + displayCards.reduce((sum, card) => sum + cardHeight(card) + 12, 0)
     + 42 + overviewRows.reduce((sum, row) => sum + row.height, 0) + 30;
   canvas.width = width * 2;
   canvas.height = Math.ceil(height * 2);
@@ -58,12 +59,12 @@ export async function createRetirementPoster({title, rows, flows}) {
   text(title, pad + 12, 109, 34, 700, '#ffffff');
   text('個人規劃 · 客戶總結', pad + 12, 143, 18, 400, '#dce8ff');
   let y = 190;
-  for (const [index, card] of cards.entries()) {
+  for (const [index, card] of displayCards.entries()) {
     const h = cardHeight(card);
     rect(28, y, width - 56, h, index ? '#e8f3ef' : '#eaf0ff', 16);
     const ink = index ? '#235e50' : '#294990';
     text(card.label, pad + 12, y + 29, 18, 650, ink);
-    text(card.amount + '／月', pad + 12, y + 72, 32, 700, ink);
+    text(card.amount + (card.suffix ?? '／月'), pad + 12, y + 72, 32, 700, ink);
     card.lines.forEach((line, i) => text(line, pad + 12, y + 99 + i * 25, 17, 500, '#35465f'));
     y += h + 12;
   }
@@ -81,12 +82,11 @@ export async function createRetirementPoster({title, rows, flows}) {
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png'));
 }
 
-export async function shareRetirementPoster(blob, preferShare = true) {
-  const filename = 'EverBliss-退休現金流總結.png';
+export async function shareRetirementPoster(blob, preferShare = true, filename = 'EverBliss-退休現金流總結.png', title = '退休現金流總結') {
   if (preferShare && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
     const files = [new File([blob], filename, {type: 'image/png'})];
     if (navigator.canShare({files})) {
-      try { await navigator.share({files, title: '退休現金流總結'}); return 'shared'; }
+      try { await navigator.share({files, title}); return 'shared'; }
       catch (error) { if (error?.name === 'AbortError') throw error; }
     }
   }

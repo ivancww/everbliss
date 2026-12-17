@@ -31,7 +31,7 @@ export function cashflowRows(flows) {
   return [
     [firstLabel, timing + f(flows.first.guaranteedMonthly) + '／月保證收入（' + f(flows.first.guaranteedAnnual) + '／年）'],
     ['每月現金流（第8年以後）', f(flows.later.totalMonthly) + '／月（保證 ' + f(flows.later.guaranteedMonthly) +
-      ' ＋ 額外收入（浮動） ' + f(flows.later.extraMonthly) + '）\n' + f(flows.later.totalAnnual) +
-      '／年（保證 ' + f(flows.later.guaranteedAnnual) + ' ＋ 額外收入（浮動） ' + f(flows.later.extraAnnual) + '）']
+      ' ＋ 額外收入 ' + f(flows.later.extraMonthly) + '）\n' + f(flows.later.totalAnnual) +
+      '／年（保證 ' + f(flows.later.guaranteedAnnual) + ' ＋ 額外收入 ' + f(flows.later.extraAnnual) + '）']
   ];
 }
