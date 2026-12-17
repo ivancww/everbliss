@@ -32,3 +32,20 @@ test('PNG download fallback removes the temporary link', async () => {
     assert.deepEqual(events,['append','click','remove']);
   } finally {globalThis.document=original;globalThis.setTimeout=timer;}
 });
+
+test('native sharing starts during the click call and cancellation does not download', async () => {
+  const navigatorDescriptor=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  let called=false;
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{
+    canShare:()=>true,
+    share:()=>{called=true;return Promise.reject(Object.assign(new Error('Cancelled'),{name:'AbortError'}));}
+  }});
+  try {
+    const pending=shareRetirementPoster(new Blob(['png'],{type:'image/png'}),true);
+    assert.equal(called,true);
+    await assert.rejects(pending,{name:'AbortError'});
+  } finally {
+    if(navigatorDescriptor)Object.defineProperty(globalThis,'navigator',navigatorDescriptor);
+    else delete globalThis.navigator;
+  }
+});
