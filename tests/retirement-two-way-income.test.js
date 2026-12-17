@@ -11,7 +11,7 @@ test('conversation stages precede the existing concept and liquidity pages',()=>
  assert.match(source,/const stepOrder = \["concern", "sources", "reflection", "importance", "concept", "liquidity", "timing", "plan", "result", "summary"\]/);
  assert.match(source,/data-multi-choice/);
  const concept=section('renderConcept','renderTiming');
- assert.match(concept,/收入 → 累積財富/);
+ assert.match(concept,/多年儲蓄 → 累積資產/);
  assert.match(concept,/部分資產 → 每月現金流／長糧/);
  assert.doesNotMatch(concept,/這不代表所有財務需要都獲保證/);
 });

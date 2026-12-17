@@ -1,5 +1,7 @@
 import { assessment, idealPremiumRange, idealArrangementKey, formatAssessmentInput, parseAssessmentAmount, allowanceIllustration, deleteAcrossSeparator } from "./oala-assessment.js";
 import { calculateOutcome, setOfficialCalculationDataset } from "../calculations/full-outcomes.js";
+import { summaryCashflows, cashflowRows, cashflowNote } from "./retirement-summary.js";
+import { createRetirementPoster, shareRetirementPoster } from "./retirement-poster.js";
 import { premiumForGuaranteedMonthlyIncome } from "./retirement-income-target.js";
 import { oalaData } from "../data/government/oala.js";
 import { fetchHKAnnuityRates, isHKComparisonEligible, compareHKAnnuity } from "../data/government/hk-annuity-rates.js";
@@ -31,7 +33,7 @@ const usd = value => `US$${money(value)}`;
 const hkd = value => `HK$${money(value)}`;
 const concerns = ["生活開支愈來愈高", "每月沒有收入", "成為子女的負擔", "退休資產愈用愈少"];
 const stepOrder = ["concern", "sources", "reflection", "importance", "concept", "liquidity", "timing", "plan", "result", "summary"];
-const stepTitles = { concern:"退休後，你最擔心甚麼？", income:"退休後，你希望每月有幾多生活費？", liquidity:"如何安排你的退休資產？", concept:"將累積資產轉化為每月收入", timing:"你希望幾時開始領取長糧？", plan:"建立你的退休長糧", result:"每月退休現金流", summary:"一個屬於你嘅退休現金流方向" };
+const stepTitles = { concern:"退休後，你最擔心甚麼？", income:"退休後，你希望每月有幾多生活費？", liquidity:"如何安排你的退休資產？", concept:"有冇想過，累積嘅資產可以轉化成每月收入？", timing:"你希望幾時開始領取長糧？", plan:"建立你的退休長糧", result:"每月退休現金流", summary:"一個屬於你嘅退休現金流方向" };
 let state = createInitialState();
 let cloudJourney = null;
 let overrides = {};
@@ -50,6 +52,7 @@ let adminDraftError = "";
 let officialEndpoint = "";
 let runtimeHkdPerUsd = fxConfig.rate;
 let scenarioReady = false;
+let preparedSummaryPoster = null;
 let idealDraft = null;
 let comparisonOpen = false;
 let hkAnnuityRates = null;
@@ -88,7 +91,10 @@ function multiChoice(label, value, field, selected, imageIndex){const checked=se
 function renderConcern(){const p=present();const choices=p["j01.concernChoices"];return journeyShell(cardStart("退休現金流規劃",html(cloudJourney?.concernTitle||stepTitles.concern),presentationText("j01.lead",p["j01.lead"]))+`<div class="choice-grid scenario-choices">${choices.map((c,i)=>multiChoice(userEdit&&userEditing&&!previewMode?`<span contenteditable="true" class="editable" data-user-list-item="j01.concernChoices" data-list-index="${i}">${html(c)}</span>`:html(c),c,"concerns",state.concerns||[],cloudJourney?.concernScenes[i]??i)).join("")}</div>${renderConcernOrderEditor(choices)}${nextButton("繼續")}`);}
 function renderSources(){return journeyShell(cardStart("退休收入", html(cloudJourney?.sourcesTitle||"退休後，你打算如何維持每月收入？"), presentationText("scenario.sourcesLead",present()["scenario.sourcesLead"]))+`<div class="choice-grid scenario-choices">${(cloudJourney?.incomeSources||incomeSources).map((c,i)=>multiChoice(html(c),c,"incomeSources",state.incomeSources||[],cloudJourney?.incomeScenes[i]??i+4)).join("")}</div>${nextButton("繼續")}`);}
 function renderReflection(){const questions={"租金收入":"如果物業暫時空置或需要維修，租金收入會有甚麼變化？","銀行定期":"定期到期後，續期息率改變會怎樣影響收入？","收息股票／基金":"如果市場波動或派息改變，會如何影響每月安排？","儲蓄／強積金":"如果逐步提取儲蓄或強積金，資產可以支持生活多久？"};if(cloudJourney)cloudJourney.incomeSources.forEach((source,i)=>questions[source]=cloudJourney.questions[i]);const selected=(state.incomeSources||[]).filter(x=>questions[x]);const concern=(state.concerns||[]);return journeyShell(cardStart("一起想一想",html(cloudJourney?.reflectionTitle||"現有安排能否支持你的退休生活？"),presentationText("scenario.reflectionLead",present()["scenario.reflectionLead"]))+`<div class="panel">${selected.map(x=>`<p><strong>${html(x)}</strong>：${html(questions[x])}</p>`).join("")||'<p>你希望退休後的收入及資產，如何配合日常生活？</p>'}${concern.length?`<p>你關心的：${html(concern.join("、"))}。現有安排能否回應這些需要？</p>`:""}</div>${nextButton("繼續")}`);}
-function renderImportance(){return journeyShell(cardStart("想像退休生活",html(cloudJourney?.importanceTitle||"每月穩定現金流，對你有多重要？"),presentationText("scenario.importanceLead",present()["scenario.importanceLead"]))+`<div class="scenario-hero scene-${cloudJourney?.heroScene??8}" role="img" aria-label="退休人士享受戶外生活"></div><div class="choice-grid">${(cloudJourney?.importanceChoices||["非常重要","有一定幫助","想再了解"]).map(c=>choice(html(c),c,"incomeImportance",state.incomeImportance)).join("")}</div>${nextButton("繼續")}`);}
+function renderImportance(){return journeyShell(cardStart("想像退休生活",html(cloudJourney?.importanceTitle||"每月穩定現金流，對你有多重要？"),presentationText("scenario.importanceLead",present()["scenario.importanceLead"]))+
+  `<div class="importance-layout"><div class="scenario-hero scene-${cloudJourney?.heroScene??8}" role="img" aria-label="退休人士享受戶外生活"></div>
+  <div class="choice-grid">${(cloudJourney?.importanceChoices||["非常重要","有一定幫助","想再了解"]).map(c=>choice(html(c),c,"incomeImportance",state.incomeImportance)).join("")}</div></div>${nextButton("繼續")}`);}
+
 function renderConcernOrderEditor(choices){if(!userEdit||!userEditing||previewMode)return "";return '<div class="inline-config-controls" aria-label="關注選項次序">'+choices.map((_,i)=>'<span>選項'+(i+1)+' <button class="tiny-button" data-list-move="up" data-list-index="'+i+'" '+(i===0?'disabled':'')+'>上移</button><button class="tiny-button" data-list-move="down" data-list-index="'+i+'" '+(i===choices.length-1?'disabled':'')+'>下移</button></span>').join('')+'</div>';}
 
 function ageContext(){return n(state.issueAge)<60?"先想像將來人工停咗，累積嗰筆退休金幾時開始代替人工。":"如果手上已經有一筆退休金，可以先想每月攞幾多，同時保留幾多流動資金。";}
@@ -164,7 +170,7 @@ function renderResult(){
     `<div class="segmented" role="tablist" aria-label="結果類別">${[["income",p["j07.incomeTab"]],["surrender",p["j07.surrenderTab"]],["death",p["j07.deathTab"]]].map(([v,t])=>`<button class="segment ${view===v?"active":""}" role="tab" aria-selected="${view===v}" data-outcome="${v}">${html(t)}</button>`).join("")}</div>`+
     `<div class="outcome-slider-wrap"><div class="outcome-age"><strong data-result-age>${row.attainedAge}歲</strong><span data-result-policy-year>第${row.policyYear}保單年度</span></div><div class="age-tiles" role="group" aria-label="選擇年齡及保單年度">${years.map(item=>`<button type="button" class="age-tile ${item.policyYear===selectedYear?"selected":""}" data-year="${item.policyYear}" aria-pressed="${item.policyYear===selectedYear}"><strong>${item.attainedAge}歲</strong><span>第${item.policyYear}年</span></button>`).join("")}</div></div>`+
     `<div class="result-hero outcome-card"><div class="income-primary"><div class="label" data-result-phase>${phase}</div><div class="result-amount" data-result-primary>${primary}</div><div class="result-caption" data-result-secondary>${secondary}</div></div>${income?`<div class="income-cumulative"><span>至${row.attainedAge}歲累計已領取</span><strong>${formatOutcomeAmount(cumulativeScheduledIncome(years,selectedYear),fx).amount}</strong></div>`:""}</div>`+
-    `<div class="button-row"><button class="button secondary" data-action="back">返回修改</button><button class="button" data-action="summary">查看規劃摘要 →</button></div>`+renderAnnuityComparison(outcome,row,selectedYear,fx));
+    renderAnnuityComparison(outcome,row,selectedYear,fx)+`<div class="button-row"><button class="button secondary" data-action="back">返回修改</button><button class="button" data-action="summary">一鍵客戶總結 →</button></div>`);
 }
 
 function renderAnnuityComparison(outcome,row,year,fx){
@@ -178,9 +184,52 @@ function renderAnnuityComparison(outcome,row,year,fx){
   return `<details class="annuity-comparison" data-comparison ${comparisonOpen?"open":""}><summary>年金對比</summary><div class="comparison-table"><table><thead><tr><th>比較項目</th><th>香港年金</th><th>AIA 優悅年金</th></tr></thead><tbody>${rows.map(([label,hk,aia])=>`<tr><th scope="row">${label}</th><td>${hk}</td><td>${aia}</td></tr>`).join("")}</tbody></table></div><p>香港年金身故金額為簡化估算，實際賠償以官方保單條款為準。</p><a href="https://www.hkmca.hk/" target="_blank" rel="noopener noreferrer">香港年金官方網站 ↗</a></details>`;
 }
 
-function renderConcept(){const p=present();return journeyShell(cardStart("退休收入點樣安排",stepTitles.concept,presentationText("j04.explanation",p["j04.explanation"]))+`<div class="concept-grid"><div class="concept-box"><strong>${presentationText("j04.beforeLabel",p["j04.beforeLabel"])}</strong><span>收入 → 累積財富</span></div><div class="concept-arrow" aria-hidden="true">→</div><div class="concept-box accent"><strong>${presentationText("j04.afterLabel",p["j04.afterLabel"])}</strong><span>部分資產 → 每月現金流／長糧</span></div></div>${nextButton()}`);}
+function renderConcept(){const p=present();return journeyShell(cardStart("退休收入點樣安排",stepTitles.concept,presentationText("j04.explanation",p["j04.explanation"]))+`<div class="concept-grid"><div class="concept-box"><strong>${presentationText("j04.beforeLabel",p["j04.beforeLabel"])}</strong><span>多年儲蓄 → 累積資產</span></div><div class="concept-arrow" aria-hidden="true">→</div><div class="concept-box accent"><strong>${presentationText("j04.afterLabel",p["j04.afterLabel"])}</strong><span>部分資產 → 每月現金流／長糧</span></div></div>${nextButton()}`);}
 function renderTiming(){const p=present();return journeyShell(cardStart("開始時間",stepTitles.timing,presentationText("j05.explanation",p["j05.explanation"]))+`<div class="choice-grid">${choice(presentationText("j05.immediateLabel",p["j05.immediateLabel"]),"immediate","accumulation",state.accumulation)}${choice(presentationText("j05.deferredLabel",p["j05.deferredLabel"]),"deferred","accumulation",state.accumulation)}</div><div class="form-note">${presentationText("j05.helper",p["j05.helper"])}</div><div class="button-row"><span></span><button class="button" data-action="next">繼續 →</button></div>`);}
-function renderSummary(){const p=present();const calc=getCalc();const reserve=currentReserveSummary();const supplement=retirementGap(state.desiredMonthlySpending,state.existingStableIncome);const monthly=calc.available?formatOutcomeAmount(calc.guaranteedMonthly,getDisplayFxRate()).amount:"";const year8=calc.available?formatOutcomeAmount(calc.displayedMonthlyTotalYear8Plus,getDisplayFxRate()).amount:"";return `<div class="journey-top"><button class="back-button" data-action="back">${icon("back")} 返回</button><span class="progress-text">${stepOrder.length} / ${stepOrder.length}</span></div><section class="step-card"><div class="eyebrow">保持彈性 · 按需要再決定</div><h1>退休現金流總結</h1><p class="lead">${presentationText("j08.lead",p["j08.lead"])}</p><div class="panel"><ul class="summary-list"><li><span>${presentationText("j08.concernLabel",p["j08.concernLabel"])}</span><strong>${html((state.concerns||[]).join("、")||state.concern||"尚未選擇")}</strong></li><li><span>${presentationText("j08.gapLabel",p["j08.gapLabel"])}</span><strong>${n(state.desiredMonthlySpending)>0?hkd(supplement):"未提供生活費"}</strong></li><li><span>${presentationText("j08.assetsLabel",p["j08.assetsLabel"])}</span><strong>${hkd(n(state.totalRetirementAssets))}</strong></li><li><span>${presentationText("j08.reserveLabel",p["j08.reserveLabel"])}</span><strong>${reserve.known?hkd(reserve.reserve):"待定"}</strong></li><li><span>${presentationText("j08.availableLabel",p["j08.availableLabel"])}</span><strong>${reserve.known?hkd(reserve.available):"待定"}</strong></li><li><span>${presentationText("j08.timingLabel",p["j08.timingLabel"])}</span><strong>${state.accumulation==="immediate"?"現在開始":"5年後開始"}</strong></li><li><span>${presentationText("j08.cashflowLabel",p["j08.cashflowLabel"])}</span><strong>${calc.available?`${monthly}；第8年起每月收入（包括非保證額外收入） ${year8}`:"尚未完成有效的年金試算"}</strong></li></ul></div>${!calc.available?`<div class="alert">尚未完成有效的年金試算。</div>`:""}<div class="button-row"><span></span><button class="button" data-action="home">完成</button></div></section>`;}
+function customerSummaryData(){
+  const p=present(), reserve=currentReserveSummary(), calc=getCalc();
+  const flows=summaryCashflows(calc,getDisplayFxRate());
+  const rows=[
+    [p["j08.concernLabel"],(state.concerns||[]).join("、")||state.concern||"尚未選擇"],
+    [p["j08.gapLabel"],n(state.desiredMonthlySpending)>0?hkd(retirementGap(state.desiredMonthlySpending,state.existingStableIncome)):"未提供生活費"],
+    [p["j08.assetsLabel"],hkd(n(state.totalRetirementAssets))],
+    [p["j08.reserveLabel"],reserve.known?hkd(reserve.reserve):"待定"],
+    [p["j08.availableLabel"],reserve.known?hkd(reserve.available):"待定"],
+    ["投入年金保費",calc.available?hkd(state.premiumHkd):"尚未完成試算"],
+    [p["j08.timingLabel"],state.accumulation==="immediate"?"現在開始":"5年後開始"],
+    ...cashflowRows(flows)
+  ];
+  return {rows,flows,note:flows?cashflowNote(flows):"尚未完成有效的年金試算。",title:"退休現金流總結"};
+}
+function renderSummary(){
+  const data=customerSummaryData();
+  return `<div class="journey-top"><button class="back-button" data-action="back">${icon("back")} 返回</button><span class="progress-text">${stepOrder.length} / ${stepOrder.length}</span></div>
+    <section class="step-card"><div class="eyebrow">退休現金流 · 客戶總結</div><h1>${data.title}</h1>
+    <p class="lead">${presentationText("j08.lead",present()["j08.lead"])}</p>
+    <div class="panel"><ul class="summary-list customer-summary">${data.rows.map(([label,value])=>`<li><span>${html(label)}</span><strong>${html(value)}</strong></li>`).join("")}</ul></div>
+    <p class="summary-note">${html(data.note)}</p><p class="summary-note" data-poster-status role="status"></p>
+    <div class="button-row"><span></span><div class="summary-actions"><button class="button secondary" data-action="poster-download" disabled>下載 PNG</button><button class="button" data-action="poster-share" disabled>分享 PNG</button><button class="button secondary" data-action="home">完成</button></div></div></section>`;
+}
+
+// Prepare before the click so native sharing retains the user's activation on iOS.
+async function prepareSummaryPoster(){
+  preparedSummaryPoster=null;
+  if(state.page!=="summary")return;
+  const share=root.querySelector('[data-action="poster-share"]');
+  const download=root.querySelector('[data-action="poster-download"]');
+  const status=root.querySelector("[data-poster-status]");
+  const data=customerSummaryData();
+  if(!share||!download||!data.flows)return;
+  try{
+    const blob=await createRetirementPoster(data);
+    if(!root.contains(share))return;
+    preparedSummaryPoster=blob;
+    share.disabled=false;download.disabled=false;
+  }catch(error){
+    if(root.contains(share)&&status)status.textContent="未能生成 PNG，請重新開啟總結再試。";
+  }
+}
+
 function editToolbar(){if(!userEdit)return "";if(previewMode)return `<div class="editor-bar"><span class="editor-badge">User Edit · 預覽</span><div class="edit-tools"><button class="tiny-button" data-action="edit-again">返回編輯</button><button class="button" data-action="save-overrides">儲存本機設定</button></div></div>`;if(userEditing)return `<div class="editor-bar"><span class="editor-badge">User Edit · 編輯中</span><div class="edit-tools"><button class="tiny-button" data-action="preview">預覽</button><button class="tiny-button" data-action="reset-current-section">重設本頁</button><button class="tiny-button" data-action="reset-overrides">重設全部</button><button class="button" data-action="save-overrides">儲存本機設定</button></div></div>`;return `<div class="editor-bar user-saved-bar"><span class="editor-badge">User Edit · 已返回 Frontstage</span><button class="tiny-button" data-action="begin-edit">編輯呈現</button></div>`;}
 function renderFeatureCards(p=present()){const items=["F01","F02","F03","F04"].filter(code=>(userEdit&&userEditing&&!previewMode)||p[`features.${code}.visible`]).sort((a,b)=>Number(p[`features.${a}.order`])-Number(p[`features.${b}.order`])).map(code=>{const target={F01:"health",F02:"care",F03:"advance",F04:"services"}[code];return `<div class="feature-edit-wrap"><a class="feature-card" href="#feature-${target}" data-action="page" data-page="${target}"><span class="number">${code}</span><h2>${presentationText(`features.${code}.title`,p[`features.${code}.title`])}</h2><p>${presentationText(`features.${code}.description`,p[`features.${code}.description`])}</p></a>${userEdit&&userEditing&&!previewMode?`<div class="inline-config-controls"><label><input type="checkbox" data-user-value="features.${code}.visible" ${p[`features.${code}.visible`]?"checked":""}>顯示</label><label>次序 <input type="number" min="1" max="4" data-user-value="features.${code}.order" value="${p[`features.${code}.order`]}"></label></div>`:""}</div>`;}).join("");return items;}
 function renderFeatures(){const p=present();return `<div class="journey-top"><button class="back-button" data-action="home">${icon("back")} 返回首頁</button></div><section class="content-page"><div class="eyebrow">獨立了解 · 不打斷現金流規劃</div><h1>${presentationText("features.title",p["features.title"])}</h1><p class="lead">${presentationText("features.description",p["features.description"])}</p><div class="feature-grid">${renderFeatureCards(p)}</div></section>`;}
@@ -265,7 +314,20 @@ function renderOalaMinimumResult(){
 function renderOalaBenefits(){const labels=cloudJourney?.benefits||["保持生活質素","降低資產減少的擔憂","減輕子女負擔","退休生活更有預算"];return oalaPathShell("4 / 4",html(cloudJourney?.oalaBenefitsTitle||"讓退休生活多一份安心"),`<p class="lead">${presentationText("oala.benefitsLead",present()["oala.benefitsLead"])}</p><div class="scenario-benefits">${labels.map((label,i)=>`<article class="scenario-benefit"><div class="scenario-image scene-${cloudJourney?.benefitScenes[i]??i+8}" aria-hidden="true"></div><h2>${html(label)}</h2></article>`).join("")}</div><div class="button-row"><span></span><button class="button" data-action="home">完成</button></div>`);}
 function renderOala(){const o=state.oala;const p=present();return `<div class="journey-top"><button class="back-button" data-action="home">${icon('back')} 返回首頁</button></div><section class="content-page"><div class="eyebrow">${presentationText("oala.sectionLabel",p["oala.sectionLabel"])}</div><h1>長者生活津貼</h1><p class="lead">${presentationText("oala.explanation",p["oala.explanation"])}</p>${oalaNotes()}<div class="panel oala-limits"><h2>社署財務限額</h2><div class="oala-limit-grid">${[['單身',oalaData.single],['夫婦',oalaData.couple]].map(([title,limits])=>`<div><h3>${title}</h3><p>每月入息限額 <strong>${hkd(limits.incomeLimit)}</strong></p><p>資產限額 <strong>${hkd(limits.assetLimit)}</strong></p></div>`).join('')}<div><h3>每位合資格人士每月津貼</h3><strong>${hkd(oalaData.monthlyBenefit)}</strong></div></div><small>限額由 ${oalaData.effectiveDate} 起生效。</small></div><div class="panel oala-workspace"><div class="oala-input-columns"><div><h2>目前財務狀況</h2><div class="field-grid"><div class="field"><label for="oala-age">長者生活津貼分析年齡</label><input id="oala-age" data-oala="age" type="number" min="65" max="75" step="1" value="${html(o.age??65)}"><span class="field-hint">長者生活津貼年齡獨立於退休現金流年齡；此年金情境支援65至75歲。</span></div><div class="field full"><label for="oala-household">身份</label><select id="oala-household" data-oala="household"><option value="single" ${o.household==='single'?'selected':''}>單身人士</option><option value="couple" ${o.household==='couple'?'selected':''}>夫婦</option></select></div>${oalaField('currentAssets','目前可評估資產（HKD）',o.currentAssets)}${oalaField('currentMonthlyIncome','目前可評估每月入息（HKD）',o.currentMonthlyIncome)}</div><p>請排除豁免的家人或親友金錢援助；未用而累積的現金或儲蓄須計入資產。</p></div><div><h2>建議年金安排</h2><div class="field"><label for="oala-mode">安排方式</label><select id="oala-mode" data-mode><option value="manual" ${o.arrangementMode!=='ideal'?'selected':''}>手動輸入</option><option value="ideal" ${o.arrangementMode==='ideal'?'selected':''}>理想年金安排</option></select></div><div class="field-grid">${o.arrangementMode==='ideal'?renderIdeal():oalaField('proposedPremium','建議年金保費（HKD）',o.proposedPremium)}</div><p>按已選年齡、開始時間及保單年度，使用 EverBliss 現有計算。可先在退休現金流頁調整情境。</p><div id="oala-years">${renderOalaYears()}</div><div id="oala-selected">${renderOalaSelected()}</div></div></div><div id="oala-results">${renderOalaResults()}</div></div></section>`;}
 function renderHiddenComparison(){if(!appDefaults.showHongKongAnnuityComparison)return `<div class="journey-top"><button class="back-button" data-action="home">${icon("back")} 返回首頁</button></div><section class="content-page"><div class="alert">此比較頁目前未開放。</div></section>`;return `<section class="content-page"><h1>香港年金與優悅年金</h1><p class="lead">官方數據未完成核實，具體比較欄位顯示為未提供。</p></section>`;}
-function render(){document.body.classList.toggle("edit-mode",userEdit&&userEditing&&!previewMode);root.dataset.page=state.page;const pages={home:renderHome,concern:renderConcern,sources:renderSources,reflection:renderReflection,importance:renderImportance,income:renderIncome,liquidity:renderLiquidity,concept:renderConcept,timing:renderTiming,plan:renderPlan,result:renderResult,summary:renderSummary,features:renderFeatures,health:renderHealth,care:renderCare,advance:renderAdvance,death:renderDeath,services:renderServices,oala:renderOalaPitch,oalaPitch:renderOalaPitch,oalaIntro:renderOalaIntro,oalaInputs:renderOalaInputs,oalaResult:renderOalaMinimumResult,oalaBenefits:renderOalaBenefits,hkComparison:renderHiddenComparison,admin:()=>renderAdminSurface({activeDomain:activeAdminDomain,dataset:adminDataset,status:adminDataset?"OFFICIAL_READ_ONLY":"OFFICIAL_CONNECTOR_NOT_DEPLOYED",filters:adminFilters,draft:adminDraft,selectedRecordId:selectedAdminRecordId,canPublish:Boolean(endpointForAdmin()&&authorizedAdminSession?.authorized),draftError:adminDraftError,appVersion:window.EVERBLISS_RELEASE?.version})};root.innerHTML=(pages[state.page]?.()||renderHome())+editToolbar();if(state.page==="result"){const selected=root.querySelector(".age-tile.selected");const scroller=selected?.parentElement;if(selected&&scroller)scroller.scrollLeft=selected.offsetLeft-scroller.offsetLeft-scroller.clientWidth/2+selected.offsetWidth/2;}document.querySelector("#app-version").textContent=window.EVERBLISS_RELEASE?.version||document.querySelector("#app-version").textContent;document.querySelector("#return-ava").href=returnUrl();const returnLabel=document.querySelector("#return-ava span");if(returnLabel)returnLabel.textContent=entryMode==="admin"?"返回 AVA Admin":entryMode==="user"?"返回 AVA User":"返回 AVA";}
+// Keep the back control inside the card, at the start of its footer.
+function placeCardBackButton(container){
+  const top=container.querySelector(".journey-top");
+  const back=top?.querySelector(".back-button");
+  const card=container.querySelector("section.step-card, section.content-page");
+  if(!back||!card)return;
+  let footer=card.querySelector(":scope > .button-row");
+  if(!footer){footer=document.createElement("div");footer.className="button-row";card.append(footer);}
+  const existing=footer.querySelector('[data-action="back"]');
+  if(existing){back.remove();}
+  else{const placeholder=footer.firstElementChild;if(placeholder?.tagName==="SPAN"&&!placeholder.textContent.trim())placeholder.remove();footer.prepend(back);}
+  top.classList.add("journey-progress-only");
+}
+function render(){document.body.classList.toggle("edit-mode",userEdit&&userEditing&&!previewMode);root.dataset.page=state.page;const pages={home:renderHome,concern:renderConcern,sources:renderSources,reflection:renderReflection,importance:renderImportance,income:renderIncome,liquidity:renderLiquidity,concept:renderConcept,timing:renderTiming,plan:renderPlan,result:renderResult,summary:renderSummary,features:renderFeatures,health:renderHealth,care:renderCare,advance:renderAdvance,death:renderDeath,services:renderServices,oala:renderOalaPitch,oalaPitch:renderOalaPitch,oalaIntro:renderOalaIntro,oalaInputs:renderOalaInputs,oalaResult:renderOalaMinimumResult,oalaBenefits:renderOalaBenefits,hkComparison:renderHiddenComparison,admin:()=>renderAdminSurface({activeDomain:activeAdminDomain,dataset:adminDataset,status:adminDataset?"OFFICIAL_READ_ONLY":"OFFICIAL_CONNECTOR_NOT_DEPLOYED",filters:adminFilters,draft:adminDraft,selectedRecordId:selectedAdminRecordId,canPublish:Boolean(endpointForAdmin()&&authorizedAdminSession?.authorized),draftError:adminDraftError,appVersion:window.EVERBLISS_RELEASE?.version})};root.innerHTML=(pages[state.page]?.()||renderHome())+editToolbar();placeCardBackButton(root);prepareSummaryPoster();if(state.page==="result"){const selected=root.querySelector(".age-tile.selected");const scroller=selected?.parentElement;if(selected&&scroller)scroller.scrollLeft=selected.offsetLeft-scroller.offsetLeft-scroller.clientWidth/2+selected.offsetWidth/2;}document.querySelector("#app-version").textContent=window.EVERBLISS_RELEASE?.version||document.querySelector("#app-version").textContent;document.querySelector("#return-ava").href=returnUrl();const returnLabel=document.querySelector("#return-ava span");if(returnLabel)returnLabel.textContent=entryMode==="admin"?"返回 AVA Admin":entryMode==="user"?"返回 AVA User":"返回 AVA";}
 function endpointForAdmin(){return officialEndpoint;}
 function returnUrl(){return returnAvaUrl(entryMode);}
 function parseMoneyInput(value){return n(String(value||"").replace(/[^\d.-]/g,""));}
@@ -363,6 +425,12 @@ root.addEventListener("click",async event=>{
   if(action==="home")return setPage("home");
   if(action==="back")return previous();
   if(action==="next"){readJourneyInputs();if(state.journeyStep==="liquidity"){if([state.totalRetirementAssets,state.liquidReserve,state.journeyDesiredPensionHkd].some(value=>!Number.isFinite(Number(value))||Number(value)<0)){showNotice("請檢查金額","金額必須為零或以上。");return;}if(state.liquidReserveNeedsReview){showNotice("請檢查保留金額","請重新輸入希望保留的金額。");return;}if(n(state.liquidReserve)>n(state.totalRetirementAssets)){showNotice("請檢查保留金額","保留金額不可超過退休資產總額。");return;}if(!state.manualPremium)state.premiumHkd=currentReserveSummary().available;if(!state.manualPension)state.desiredLifetimeMonthlyHkd=n(state.journeyDesiredPensionHkd);}if(state.journeyStep==="plan"){if(state.planCalculationMode==="income"){const r=retirementTargetEstimate();if(!r.available){showNotice("無法計算目標長糧","請輸入有效每月長糧；若超過可試算範圍，請降低目標。");return;}state.calculatedIncomePremiumHkd=r.premiumHkd;}const activePremium=state.planCalculationMode==="income"?state.calculatedIncomePremiumHkd:state.premiumHkd;const validation=validatePlanPremiumHkd(activePremium,getDisplayFxRate());if(state.planCalculationMode==="income")state.premiumBeforeIncome=state.premiumHkd;if(!validation.valid){const rate=getDisplayFxRate();const min=rate?`HK$${money(25000*rate)}`:"最低保費";const max=rate?`HK$${money(4000000*rate)}`:"最高保費";const message=validation.reason==="REQUIRED"?"請輸入投入年金保費（HKD）。":validation.reason==="FX_UNAVAILABLE"?"目前未能載入試算設定，請稍後再試。":`輸入金額${validation.reason==="BELOW_MINIMUM"?"低於":"高於"}目前可試算範圍（${min}–${max}）。`;showNotice("請檢查投入金額",message);return;}state.premiumHkd=validation.premiumHkd;scenarioReady=true;state.scenarioReady=true;}await persist();advance();return;}
+  if(action==="poster-download"||action==="poster-share"){
+    if(!preparedSummaryPoster)return;
+    try{await shareRetirementPoster(preparedSummaryPoster,action==="poster-share");}
+    catch(error){if(error?.name!=="AbortError")showNotice("未能生成 PNG","請稍後再試。");}
+    return;
+  }
   if(action==="summary"){state.page="summary";state.journeyStep="summary";await persist();render();return;}
   if(action==="restart"){state=createInitialState();scenarioReady=false;await persist();render();return;}
   if(action==="preview"){readUserConfigFromEditor();previewMode=true;userEditing=false;render();return;}
