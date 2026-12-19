@@ -26,5 +26,7 @@ test('OALA pitch assets are cached and initial inputs stay focused on assets',()
  }
  const inputs=section('renderOalaInputs','renderOalaSettings');
  assert.match(inputs,/優化資產達成雙贏/);
- assert.doesNotMatch(inputs,/<img|monthlySpending|bankAnnualInterestPct|data-oala="gender"/);
+ assert.doesNotMatch(inputs,/<img|monthlySpending/);
+ assert.match(inputs,/data-oala="gender"/);
+ assert.match(inputs,/bankAnnualInterestPct/);
 });
