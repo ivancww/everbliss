@@ -45,9 +45,24 @@ export function projectOalaYear(o, arrangement, requestedYear) {
   };
   const before = runway(assets, Array(months).fill(beforeEligible ? oalaData.monthlyBenefit : 0));
   const after = runway(assets-premium, yearly.slice(0, year).flatMap(v=>Array(12).fill(v.guaranteed/12 + v.allowance)));
+  // Runway uses the same conditional allowance assumptions as the balance cards.
+  // Extra annuity income is excluded from withdrawals.
+  const horizon = Math.min((100 - Number(input.issueAge)) * 12, yearly.length * 12);
+  const runwayBase = {monthlySpending:spending, otherMonthlyIncome:income,
+    annualInterestPercent:interest, maxMonths:horizon};
+  const validSpending = spending !== null && spending > 0;
+  const beforeRunway = validSpending ? simulateAssetRunway({...runwayBase, assets,
+    policyMonthlyIncome:Array(horizon).fill(beforeEligible ? oalaData.monthlyBenefit : 0)}) : null;
+  const afterRunway = validSpending ? simulateAssetRunway({...runwayBase, assets:assets-premium,
+    policyMonthlyIncome:yearly.slice(0, horizon/12).flatMap(v=>Array(12).fill(v.guaranteed/12 + v.allowance))}) : null;
+  const runwayAge = result => !result?.available ? null : result.exhausted
+    ? Math.floor(Number(input.issueAge) + result.months/12) : 100;
   const totals = yearly.slice(0, year).reduce((a,v)=>({guaranteed:a.guaranteed+v.guaranteed,extra:a.extra+v.extra}),{guaranteed:0,extra:0});
   return {year, age:row.attainedAge, guaranteedAnnual:selected.guaranteed, extraAnnual:selected.extra,
     guaranteedMonthly:selected.guaranteed/12, extraMonthly:selected.extra/12, allowance:selected.allowance,
     cumulativeGuaranteed:totals.guaranteed, cumulativeExtra:totals.extra, before, after, spending,
-    initialAssets:assets, remainingAfterPremium:assets-premium, beforeEligible};
+    initialAssets:assets, remainingAfterPremium:assets-premium, beforeEligible,
+    beforeAllowance:beforeEligible ? oalaData.monthlyBenefit : 0,
+    beforeRunwayAge:runwayAge(beforeRunway), afterRunwayAge:runwayAge(afterRunway),
+    beforeRunway, afterRunway};
 }
