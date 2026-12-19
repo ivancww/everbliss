@@ -333,10 +333,9 @@ function oalaProjectionContent(){
  <p><strong>${hkd(p.guaranteedAnnual+p.extraAnnual+p.allowance*12)}／年</strong></p>
  <p>保證收入 ${hkd(p.guaranteedAnnual)} ＋ 額外收入 ${hkd(p.extraAnnual)}</p>
  <p class="oala-allowance">＋ 長生津每年津貼 ${hkd(p.allowance*12)}（假設獲批）</p>
- <p class="oala-annuity-duration">年金運行至 <strong>終身</strong></p>
  <p class="projection-total">累積領取年金 ${hkd(p.cumulativeGuaranteed+p.cumulativeExtra)}</p>
  <p>當時剩餘資產 ${amount(p.after)}</p>
- <div class="oala-runway-age"><span>資產預計可維持</span><strong>${runway(p.afterRunwayAge,p.afterRunway)}</strong></div></article></div>`;
+ <div class="oala-runway-age oala-annuity-duration"><span>年金運行至</span><strong>終身</strong></div></article></div>`;
 }
 function renderOalaMinimumResult(){
  const o=state.oala, a=currentOalaArrangement(), schedule=a.assessed?.outcome?.schedule??[];
@@ -354,16 +353,23 @@ function renderOalaMinimumResult(){
  <p class="field-hint" id="oala-premium-status" role="status"></p>`:`<p class="alert">${reasons[a.range.reason]||'暫未找到可行安排。'}</p>`}
  </section></div>
  ${row?`<section class="panel oala-longevity"><h2>現有資產與參與年金後，分別可以維持多久？</h2>
+ <div class="outcome-slider-wrap"><div class="outcome-age"><strong data-oala-age-label>${row.attainedAge}歲</strong><span data-oala-year-label>第${year}保單年度</span></div>
+ <input class="oala-age-range" type="range" min="1" max="${schedule.length}" step="1" value="${year}" data-oala-range aria-label="滑動選擇歲數">
  <div class="age-tiles oala-income-years" role="group" aria-label="選擇年齡">
- ${schedule.map(v=>`<button type="button" class="age-tile ${v.policyYear===year?'selected':''}" data-oala-year="${v.policyYear}" aria-pressed="${v.policyYear===year}"><strong>${v.attainedAge}歲</strong><span>第${v.policyYear}年</span></button>`).join('')}</div>
+ ${schedule.map(v=>`<button type="button" class="age-tile ${v.policyYear===year?'selected':''}" data-oala-year="${v.policyYear}" aria-pressed="${v.policyYear===year}"><strong>${v.attainedAge}歲</strong><span>第${v.policyYear}年</span></button>`).join('')}</div></div>
  <div id="oala-projection">${oalaProjectionContent()}</div>
+ <div class="oala-operation"><h3>運行方法</h3><p>年金按保單條款支付至終身。保留資產用於補足生活費與保證收入、假設獲批津貼之間的差額。</p></div>
  </section>`:''}
  <div class="button-row"><span></span><button class="button" data-action="oala-benefits" ${a.available?'':'disabled'}>繼續</button></div></section>`;
 }
 function updateOalaProjectionView(){
- const o=state.oala, year=Number(o.selectedPolicyYear)||1;
+ const o=state.oala, a=currentOalaArrangement(), year=Number(o.selectedPolicyYear)||1;
  const projection=root.querySelector('#oala-projection');
  if(projection)projection.innerHTML=oalaProjectionContent();
+ const row=a.assessed?.outcome?.schedule?.[year-1];
+ const age=root.querySelector('[data-oala-age-label]'), label=root.querySelector('[data-oala-year-label]');
+ if(row&&age&&label){age.textContent=row.attainedAge+'歲';label.textContent='第'+year+'保單年度';}
+ const range=root.querySelector('[data-oala-range]');if(range)range.value=year;
  root.querySelectorAll('[data-oala-year]').forEach(el=>{const selected=Number(el.dataset.oalaYear)===year;el.classList.toggle('selected',selected);el.setAttribute('aria-pressed',String(selected));});
  const selected=root.querySelector('[data-oala-year].selected'), scroller=selected?.parentElement;
  if(selected&&scroller)scroller.scrollLeft=selected.offsetLeft-scroller.offsetLeft-scroller.clientWidth/2+selected.offsetWidth/2;
@@ -435,6 +441,9 @@ function showNotice(title,body){document.querySelector("#notice-title").textCont
 // Update the projection without replacing the focused amount or range input.
 root.addEventListener("input",event=>{
  const el=event.target;
+ if(el.matches('[data-oala-range]')){
+   state.oala.selectedPolicyYear=Number(el.value);updateOalaProjectionView();persist();return;
+ }
  if(!el.matches('[data-oala-spending], [data-oala-custom-premium]'))return;
  const formatted=formatAssessmentInput(el.value,el.selectionStart);
  el.value=formatted.value;el.setSelectionRange(formatted.caret,formatted.caret);
