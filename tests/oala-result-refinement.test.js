@@ -66,7 +66,9 @@ test('income covers expenses through 100 only if the monthly assumed income is s
 test('result puts the age and spending controls with the asset projection',()=>{
  const result=part('renderOalaMinimumResult','updateOalaProjectionView');
  assert.match(part('oalaModeControls','oalaProjectionContent'),/data-oala-mode/);
- assert.match(result,/data-oala-range/);
+ assert.match(result,/data-oala-year/);
+ assert.doesNotMatch(result,/data-oala-range/);
+ assert.match(result,/oala-input-comparison/);
  assert.match(result,/data-oala-spending/);
  assert.match(result,/data-oala-custom-premium/);
  assert.doesNotMatch(result,/oala-half-cards/);
