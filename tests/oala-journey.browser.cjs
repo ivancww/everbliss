@@ -15,6 +15,13 @@ async function run(browser,name,viewport){
  await page.getByRole('heading',{name:'同一筆資產，如何制造長者生活津貼＋每月收入！？'}).waitFor();
  assert.equal(await page.locator('.oala-half-cards').count(),0);
  await page.locator('[data-oala-spending]').fill('10000');
+ assert.equal(await page.locator('.oala-spending-panel [data-oala-spending]').count(),1);
+ assert.equal(await page.locator('.oala-result-page .oala-settings').count(),0);
+ assert.equal(await page.locator('.oala-result-page [data-action=oala-inputs]').count(),0);
+ assert.match(await page.locator('.oala-after').innerText(),/長生津每月津貼/);
+ assert.match(await page.locator('.oala-after').innerText(),/長生津每年津貼/);
+ assert.equal(await page.locator('.oala-runway-age').count(),2);
+
  await page.locator('[data-oala-year="1"]').click();
  const first=await page.locator('.oala-before .projection-amount').innerText();
  await page.locator('[data-oala-range]').evaluate(el=>{el.value='8';el.dispatchEvent(new Event('input',{bubbles:true}));});
