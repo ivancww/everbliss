@@ -15,18 +15,28 @@ async function run(browser,name,viewport){
  await page.getByRole('heading',{name:'同一筆資產，如何制造長者生活津貼＋每月收入！？'}).waitFor();
  assert.equal(await page.locator('.oala-half-cards').count(),0);
  await page.locator('[data-oala-spending]').fill('10000');
+ assert.equal(await page.locator('.oala-spending-panel [data-oala-spending]').count(),1);
+ assert.equal(await page.locator('.oala-result-page .oala-settings').count(),0);
+ assert.equal(await page.locator('.oala-result-page [data-action=oala-inputs]').count(),0);
+ assert.match(await page.locator('.oala-after').innerText(),/長生津每月津貼/);
+ assert.match(await page.locator('.oala-after').innerText(),/長生津每年津貼/);
+ assert.equal(await page.locator('.oala-runway-age').count(),2);
+
  await page.locator('[data-oala-year="1"]').click();
  const first=await page.locator('.oala-before .projection-amount').innerText();
- await page.locator('[data-oala-range]').evaluate(el=>{el.value='8';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ assert.equal(await page.locator('[data-oala-range]').count(),0);
+ await page.locator('[data-oala-year="8"]').click();
+ assert.equal(await page.locator('[data-oala-year="8"]').getAttribute('aria-pressed'),'true');
+ assert.match(await page.locator('.oala-annuity-duration').innerText(),/終身/);
  const later=await page.locator('.oala-before .projection-amount').innerText();
  assert.ok(Number(later.replace(/\D/g,''))<Number(first.replace(/\D/g,'')));
  assert.match(await page.locator('.oala-after').innerText(),/額外收入/);
  assert.match(await page.locator('.oala-after').innerText(),/累積領取/);
  await page.locator('[data-oala-mode=deferred]').click();
- await page.waitForFunction(()=>document.querySelector('[data-oala-range]')?.value==='6');
- assert.match(await page.locator('[data-oala-age-label]').innerText(),/71歲/);
+ await page.waitForFunction(()=>document.querySelector('[data-oala-year="6"]')?.getAttribute('aria-pressed')==='true');
+ assert.match(await page.locator('[data-oala-year="6"]').innerText(),/71歲/);
  await page.locator('[data-oala-mode=immediate]').click();
- await page.waitForFunction(()=>document.querySelector('[data-oala-range]')?.value==='1');
+ await page.waitForFunction(()=>document.querySelector('[data-oala-year="1"]')?.getAttribute('aria-pressed')==='true');
  await page.locator('[data-oala-custom-premium]').fill('1600000');
  await page.locator('[data-action=oala-benefits]').click();
  await page.locator('[data-action=oala-summary]').click();
@@ -37,7 +47,7 @@ async function run(browser,name,viewport){
  if(process.env.CI){require('node:fs').mkdirSync('qa-screenshots',{recursive:true});await page.screenshot({path:'qa-screenshots/'+name+'-oala-summary.png',fullPage:true});}
  await page.locator('[data-action=oala-back]').click();
  await page.locator('[data-action=oala-back]').click();
- await page.locator('[data-oala-range]').waitFor();
+ await page.locator('[data-oala-year="1"]').waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  console.log('PASS '+name+': OALA projection, timing, custom premium and PNG');
  }finally{await ctx.close()}

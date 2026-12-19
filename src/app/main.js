@@ -287,7 +287,9 @@ function renderOalaInputs(){
  <div class="field"><label for="oala-household">家庭身份</label><select id="oala-household" data-oala="household"><option value="single" ${o.household!=='couple'?'selected':''}>單身人士</option><option value="couple" ${o.household==='couple'?'selected':''}>夫婦</option></select></div>
  ${oalaField('currentAssets','現有可評估資產（HKD）',o.currentAssets)}
  ${oalaField('currentMonthlyIncome','現有每月收入（HKD）',o.currentMonthlyIncome)}
- </div></div>
+ <div class="field"><label for="oala-gender">年金示例性別</label><select id="oala-gender" data-oala="gender"><option value="F" ${o.gender!=='M'?'selected':''}>女</option><option value="M" ${o.gender==='M'?'selected':''}>男</option></select></div>
+ <div class="field"><label for="oala-interest">銀行年利率假設（%）</label><input id="oala-interest" data-oala="bankAnnualInterestPct" type="number" min="0" max="50" step="0.1" value="${html(o.bankAnnualInterestPct??0)}"></div>
+ </div><p class="field-hint">試算以保證年金及假設獲批的長生津抵銷生活費；額外收入不計入資產提取計算。</p></div>
  <div class="button-row"><span></span><button class="button" data-action="oala-results">優化資產達成雙贏 ${icon("next")}</button></div>`);
 }
 function renderOalaSettings(){
@@ -300,7 +302,7 @@ function renderOalaSettings(){
  <button type="button" class="button" data-action="oala-update-settings">更新試算</button></details>`;
 }
 
-let cachedOalaKey=null,cachedOalaArrangement=null,oalaSaveTimer=null;
+let cachedOalaKey=null,cachedOalaArrangement=null;
 function currentOalaArrangement(){
  const o=state.oala,fx=getDisplayFxRate();
  const key=JSON.stringify([o.age,o.household,o.currentAssets,o.currentMonthlyIncome,o.gender,o.accumulation,o.manualPremium,fx]);
@@ -317,18 +319,24 @@ function oalaProjectionContent(){
  const p=projectOalaYear(o,arrangement,o.selectedPolicyYear??1);
  if(!p)return '';
  const amount=v=>v===null?'請輸入每月生活費':hkd(v);
+ const runway=(age,result)=>age===null?'請輸入每月生活費':result?.exhausted?'約 '+age+' 歲':'至 100 歲仍未耗盡';
  return `<div class="oala-projection-cards">
  <article class="panel oala-before"><h3>現有資產</h3><div class="projection-label">到 ${p.age} 歲預計剩餘資產</div>
  <strong class="projection-amount">${amount(p.before)}</strong>
- <p>起始資產 ${hkd(p.initialAssets)}</p></article>
+ <p>起始資產 ${hkd(p.initialAssets)}</p>
+ ${p.beforeAllowance?`<p>長生津（假設獲批） ${hkd(p.beforeAllowance)}／月</p>`:''}
+ <div class="oala-runway-age"><span>資產預計可維持</span><strong>${runway(p.beforeRunwayAge,p.beforeRunway)}</strong></div></article>
  <article class="panel oala-after"><h3>加入年金後</h3><div class="projection-label">${p.age} 歲每月收入</div>
- <strong class="projection-amount">${hkd(p.guaranteedMonthly+p.extraMonthly)}／月</strong>
+ <strong class="projection-amount">${hkd(p.guaranteedMonthly+p.extraMonthly+p.allowance)}／月</strong>
  <p>保證收入 ${hkd(p.guaranteedMonthly)} ＋ 額外收入 ${hkd(p.extraMonthly)}</p>
- <p><strong>${hkd(p.guaranteedAnnual+p.extraAnnual)}／年</strong></p>
+ <p class="oala-allowance">＋ 長生津每月津貼 ${hkd(p.allowance)}（假設獲批）</p>
+ <p><strong>${hkd(p.guaranteedAnnual+p.extraAnnual+p.allowance*12)}／年</strong></p>
  <p>保證收入 ${hkd(p.guaranteedAnnual)} ＋ 額外收入 ${hkd(p.extraAnnual)}</p>
+ <p class="oala-allowance">＋ 長生津每年津貼 ${hkd(p.allowance*12)}（假設獲批）</p>
+ <p class="oala-annuity-duration">年金運行至 <strong>終身</strong></p>
  <p class="projection-total">累積領取年金 ${hkd(p.cumulativeGuaranteed+p.cumulativeExtra)}</p>
  <p>當時剩餘資產 ${amount(p.after)}</p>
- <p>長生津示例 ${hkd(p.allowance)}／月</p></article></div>`;
+ <div class="oala-runway-age"><span>資產預計可維持</span><strong>${runway(p.afterRunwayAge,p.afterRunway)}</strong></div></article></div>`;
 }
 function renderOalaMinimumResult(){
  const o=state.oala, a=currentOalaArrangement(), schedule=a.assessed?.outcome?.schedule??[];
@@ -338,35 +346,24 @@ function renderOalaMinimumResult(){
  return `<div class="journey-top"><button class="back-button" data-action="oala-back">${icon('back')} 返回</button><span class="progress-text">長者生活津貼 · 3 / 4</span></div>
  <section class="content-page oala-result-page"><div class="eyebrow">獨立規劃 · 長者生活津貼</div>
  <div class="result-title-row"><h1>同一筆資產，如何制造長者生活津貼＋每月收入！？</h1>${oalaModeControls()}</div>
+ <div class="oala-input-comparison"><div class="panel oala-spending-panel"><h2>每月生活費</h2><div class="field oala-spending"><label for="oala-monthly-spending">每月生活費（HKD）</label><input id="oala-monthly-spending" data-oala-spending class="money" inputmode="decimal" value="${o.monthlySpending==null?'':html(new Intl.NumberFormat('en-US').format(Number(o.monthlySpending)))}" placeholder="請輸入每月生活費"></div></div>
  <section class="panel oala-minimum-panel"><h2>最少需要安排</h2>
  ${a.range.available?`<div class="result-hero"><div class="label">符合本財務情境的最低可行年金保費</div><div class="result-amount">${hkd(a.range.min)}</div></div>
  <div class="field"><label for="oala-custom-premium">自訂年金保費（HKD）</label><input id="oala-custom-premium" data-oala-custom-premium class="money" inputmode="decimal" value="${o.manualPremium==null?'':html(new Intl.NumberFormat('en-US').format(Number(o.manualPremium)))}" placeholder="${html(new Intl.NumberFormat('en-US').format(a.range.min))}"></div>
  ${a.assessed?.before?.within?'<p class="field-hint">現有資產及入息已符合財務限額，申請津貼本身毋須購買年金。</p>':''}
  <p class="field-hint" id="oala-premium-status" role="status"></p>`:`<p class="alert">${reasons[a.range.reason]||'暫未找到可行安排。'}</p>`}
- </section>
- ${row?`<section class="panel oala-longevity"><div class="result-title-row"><h2>現有資產與參與年金後，分別可以維持多久？</h2>
- <div class="field oala-spending"><label for="oala-monthly-spending">每月生活費（HKD）</label><input id="oala-monthly-spending" data-oala-spending class="money" inputmode="decimal" value="${o.monthlySpending==null?'':html(new Intl.NumberFormat('en-US').format(Number(o.monthlySpending)))}" placeholder="請輸入每月生活費"></div></div>
- <div class="outcome-slider-wrap"><div class="outcome-age"><strong data-oala-age-label>${row.attainedAge}歲</strong><span data-oala-year-label>第${year}保單年度</span></div>
- <input class="oala-age-range" type="range" min="1" max="${schedule.length}" step="1" value="${year}" data-oala-range aria-label="滑動選擇歲數">
+ </section></div>
+ ${row?`<section class="panel oala-longevity"><h2>現有資產與參與年金後，分別可以維持多久？</h2>
  <div class="age-tiles oala-income-years" role="group" aria-label="選擇年齡">
- ${schedule.map(v=>`<button type="button" class="age-tile ${v.policyYear===year?'selected':''}" data-oala-year="${v.policyYear}" aria-pressed="${v.policyYear===year}"><strong>${v.attainedAge}歲</strong><span>第${v.policyYear}年</span></button>`).join('')}</div></div>
+ ${schedule.map(v=>`<button type="button" class="age-tile ${v.policyYear===year?'selected':''}" data-oala-year="${v.policyYear}" aria-pressed="${v.policyYear===year}"><strong>${v.attainedAge}歲</strong><span>第${v.policyYear}年</span></button>`).join('')}</div>
  <div id="oala-projection">${oalaProjectionContent()}</div>
- <p class="oala-assumption-note">津貼須符合社署資格及審批。資產結餘按生活費、現有收入、保證年金及假設獲批的津貼試算，額外收入不計入資產提取計算。</p>
  </section>`:''}
- <details class="panel oala-settings"><summary>調整試算設定</summary><div class="field-grid">
- <div class="field"><label for="oala-gender">年金示例性別</label><select id="oala-gender" data-oala="gender"><option value="F" ${o.gender!=='M'?'selected':''}>女</option><option value="M" ${o.gender==='M'?'selected':''}>男</option></select></div>
- <div class="field"><label for="oala-interest">銀行年利率假設（%）</label><input id="oala-interest" data-oala="bankAnnualInterestPct" type="number" min="0" max="50" step="0.1" value="${html(o.bankAnnualInterestPct??0)}"></div></div>
- <button class="button" data-action="oala-update-settings">更新試算</button></details>
- <div class="button-row"><button class="button secondary" data-action="oala-inputs">返回修改資料</button><button class="button" data-action="oala-benefits" ${a.available?'':'disabled'}>繼續</button></div></section>`;
+ <div class="button-row"><span></span><button class="button" data-action="oala-benefits" ${a.available?'':'disabled'}>繼續</button></div></section>`;
 }
 function updateOalaProjectionView(){
- const o=state.oala, a=currentOalaArrangement(), year=Number(o.selectedPolicyYear)||1;
+ const o=state.oala, year=Number(o.selectedPolicyYear)||1;
  const projection=root.querySelector('#oala-projection');
  if(projection)projection.innerHTML=oalaProjectionContent();
- const row=a.assessed?.outcome?.schedule?.[year-1];
- const age=root.querySelector('[data-oala-age-label]'), label=root.querySelector('[data-oala-year-label]');
- if(row&&age&&label){age.textContent=row.attainedAge+'歲';label.textContent='第'+year+'保單年度';}
- const range=root.querySelector('[data-oala-range]');if(range)range.value=year;
  root.querySelectorAll('[data-oala-year]').forEach(el=>{const selected=Number(el.dataset.oalaYear)===year;el.classList.toggle('selected',selected);el.setAttribute('aria-pressed',String(selected));});
  const selected=root.querySelector('[data-oala-year].selected'), scroller=selected?.parentElement;
  if(selected&&scroller)scroller.scrollLeft=selected.offsetLeft-scroller.offsetLeft-scroller.clientWidth/2+selected.offsetWidth/2;
@@ -438,9 +435,6 @@ function showNotice(title,body){document.querySelector("#notice-title").textCont
 // Update the projection without replacing the focused amount or range input.
 root.addEventListener("input",event=>{
  const el=event.target;
- if(el.matches('[data-oala-range]')){
-   state.oala.selectedPolicyYear=Number(el.value);updateOalaProjectionView();clearTimeout(oalaSaveTimer);oalaSaveTimer=setTimeout(()=>persist(),250);return;
- }
  if(!el.matches('[data-oala-spending], [data-oala-custom-premium]'))return;
  const formatted=formatAssessmentInput(el.value,el.selectionStart);
  el.value=formatted.value;el.setSelectionRange(formatted.caret,formatted.caret);

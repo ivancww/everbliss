@@ -25,7 +25,9 @@ test('OALA starts with requirements before inputs, while cashflow keeps original
  assert.match(inputs,/data-oala="age"/);
  assert.match(inputs,/現有可評估資產/);
  assert.match(inputs,/現有每月收入/);
- assert.doesNotMatch(inputs,/每月生活開支|銀行年利率|data-oala="gender"/);
+ assert.doesNotMatch(inputs,/每月生活開支/);
+ assert.match(inputs,/銀行年利率/);
+ assert.match(inputs,/data-oala="gender"/);
  assert.match(inputs,/data-action="oala-results"/);
  assert.doesNotMatch(plan,/renderIntegratedOalaInputs\(\)/);
 });
@@ -33,7 +35,9 @@ test('OALA shows minimum and editable premium without the removed comparison car
  const result=segment('renderOalaMinimumResult','updateOalaProjectionView');
  assert.match(result,/a\.range\.min/);
  assert.match(result,/data-oala-custom-premium/);
- assert.match(result,/data-oala-range/);
+ assert.match(result,/data-oala-year/);
+ assert.doesNotMatch(result,/data-oala-range/);
+ assert.match(result,/oala-input-comparison/);
  assert.doesNotMatch(result,/oala-half-cards|oala-apply-premium|oala-reset-premium/);
 });
 test('retirement and OALA calculations have independent age and asset inputs',()=>{
