@@ -193,3 +193,19 @@
 #oala-premium-status:empty{display:none}
 #oala-premium-status{color:#a13a30}
 @media(max-width:600px){.oala-projection-cards,.oala-summary-highlights{grid-template-columns:1fr}}
+
+
+/* Independent OALA comparison */
+.oala-spending-panel .oala-spending{margin:0;max-width:340px}
+.oala-projection-cards>article{display:flex;flex-direction:column}
+.oala-allowance{font-weight:600;color:#31558a}
+.oala-runway-age{margin-top:auto;padding-top:14px;border-top:1px solid #ccd9dc;display:grid;gap:4px}
+.oala-runway-age strong{font-size:clamp(19px,2.5vw,28px)}
+.oala-result-page .oala-longevity{margin-top:14px}
+
+@media(max-width:600px){
+ .oala-projection-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .oala-projection-cards>.panel{padding:10px;font-size:13px}
+ .oala-projection-cards .projection-amount{font-size:18px}
+ .oala-runway-age strong{font-size:17px}
+}
