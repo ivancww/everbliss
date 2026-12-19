@@ -36,7 +36,7 @@ test('OALA shows minimum and editable premium without the removed comparison car
  assert.match(result,/a\.range\.min/);
  assert.match(result,/data-oala-custom-premium/);
  assert.match(result,/data-oala-year/);
- assert.doesNotMatch(result,/data-oala-range/);
+ assert.match(result,/data-oala-range/);
  assert.match(result,/oala-input-comparison/);
  assert.doesNotMatch(result,/oala-half-cards|oala-apply-premium|oala-reset-premium/);
 });
