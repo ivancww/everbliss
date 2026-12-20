@@ -321,21 +321,26 @@ function oalaProjectionContent(){
  const amount=v=>v===null?'請輸入每月生活費':hkd(v);
  const runway=(age,result)=>age===null?'請輸入每月生活費':result?.exhausted?'約 '+age+' 歲':'至 100 歲仍未耗盡';
  return `<div class="oala-projection-cards">
- <article class="panel oala-before"><h3>現有資產</h3><div class="projection-label">到 ${p.age} 歲預計剩餘資產</div>
+ <article class="panel oala-before">
+ <div class="oala-card-main"><h3>現有資產</h3><div class="projection-label">到 ${p.age} 歲預計剩餘資產</div>
  <strong class="projection-amount">${amount(p.before)}</strong>
  <p>起始資產 ${hkd(p.initialAssets)}</p>
- ${p.beforeAllowance?`<p>長生津（假設獲批） ${hkd(p.beforeAllowance)}／月</p>`:''}
- <div class="oala-runway-age"><span>資產預計可維持</span><strong>${runway(p.beforeRunwayAge,p.beforeRunway)}</strong></div></article>
- <article class="panel oala-after"><h3>加入年金後</h3><div class="projection-label">${p.age} 歲每月收入</div>
+ ${p.beforeAllowance?`<p>長生津 ${hkd(p.beforeAllowance)}／月</p>`:''}</div>
+ <div class="oala-runway-age"><span>資產預計可維持</span><strong>${runway(p.beforeRunwayAge,p.beforeRunway)}</strong></div>
+ <div class="oala-card-footer oala-footer-spacer" aria-hidden="true"></div></article>
+ <article class="panel oala-after"><div class="oala-card-main"><h3>加入年金後</h3><div class="projection-label">${p.age} 歲每月收入</div>
  <strong class="projection-amount">${hkd(p.guaranteedMonthly+p.extraMonthly+p.allowance)}／月</strong>
  <p>保證收入 ${hkd(p.guaranteedMonthly)} ＋ 額外收入 ${hkd(p.extraMonthly)}</p>
- <p class="oala-allowance">＋ 長生津每月津貼 ${hkd(p.allowance)}（假設獲批）</p>
+ <p class="oala-allowance">＋ 長生津每月津貼 ${hkd(p.allowance)}</p>
  <p><strong>${hkd(p.guaranteedAnnual+p.extraAnnual+p.allowance*12)}／年</strong></p>
  <p>保證收入 ${hkd(p.guaranteedAnnual)} ＋ 額外收入 ${hkd(p.extraAnnual)}</p>
- <p class="oala-allowance">＋ 長生津每年津貼 ${hkd(p.allowance*12)}（假設獲批）</p>
- <p class="projection-total">累積領取年金 ${hkd(p.cumulativeGuaranteed+p.cumulativeExtra)}</p>
- <p>當時剩餘資產 ${amount(p.after)}</p>
- <div class="oala-runway-age oala-annuity-duration"><span>年金運行至</span><strong>終身</strong></div></article></div>`;
+ <p class="oala-allowance">＋ 長生津每年津貼 ${hkd(p.allowance*12)}</p></div>
+ <div class="oala-runway-age oala-annuity-duration"><span>年金運行至</span><strong>終身</strong></div>
+ <div class="oala-card-footer"><p class="projection-total">累積領取年金 ${hkd(p.cumulativeGuaranteed+p.cumulativeExtra)}</p>
+ <p>當時剩餘資產 <strong>${amount(p.after)}</strong></p>
+ <details class="oala-balance-note"><summary>剩餘資產備註</summary>
+ <p>起始流動備用現金＝現有資產 ${hkd(p.initialAssets)} − 年金保費 ${hkd(arrangement.premium)} ＝ ${hkd(p.remainingAfterPremium)}。</p>
+ <p>所選歲數的剩餘資產按生活費、現有收入、保證年金及長生津試算。</p></details></div></article></div>`;
 }
 function renderOalaMinimumResult(){
  const o=state.oala, a=currentOalaArrangement(), schedule=a.assessed?.outcome?.schedule??[];
@@ -358,7 +363,7 @@ function renderOalaMinimumResult(){
  <div class="age-tiles oala-income-years" role="group" aria-label="選擇年齡">
  ${schedule.map(v=>`<button type="button" class="age-tile ${v.policyYear===year?'selected':''}" data-oala-year="${v.policyYear}" aria-pressed="${v.policyYear===year}"><strong>${v.attainedAge}歲</strong><span>第${v.policyYear}年</span></button>`).join('')}</div></div>
  <div id="oala-projection">${oalaProjectionContent()}</div>
- <div class="oala-operation"><h3>運行方法</h3><p>年金按保單條款支付至終身。保留資產用於補足生活費與保證收入、假設獲批津貼之間的差額。</p></div>
+ <div class="oala-operation"><h3>運行方法</h3><p>年金按保單條款支付至終身。保留資產用於補足生活費與保證收入、長生津之間的差額。</p></div>
  </section>`:''}
  <div class="button-row"><span></span><button class="button" data-action="oala-benefits" ${a.available?'':'disabled'}>繼續</button></div></section>`;
 }
