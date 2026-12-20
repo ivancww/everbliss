@@ -68,7 +68,8 @@ async function run(browser,name,viewport){
  await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
  assert.match(await page.locator('.customer-summary').innerText(),/1,600,000/);
  assert.equal(await page.locator('.oala-period').count(),2);
- assert.equal(await page.locator('.oala-period-total').count(),2);
+ assert.equal(await page.locator('.oala-period-total').count(),4);
+ assert.match(await page.locator('.oala-period').first().innerText(),/每年總額/);
  assert.match(await page.locator('.oala-period').first().innerText(),/首7年/);
  assert.match(await page.locator('.oala-period').last().innerText(),/第8保單年起/);
  assert.match(await page.locator('.oala-projection-cards').innerText(),/現有資產＋年金/);

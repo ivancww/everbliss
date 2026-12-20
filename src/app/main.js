@@ -15,7 +15,7 @@ import { formatOutcomeAmount, restorePlanInputs, validatePlanPremiumHkd } from "
 import { premiumFeatureEligibility } from "./premium-feature-eligibility.js";
 import { simulateAssetRunway, guaranteedAnnuityMonthlySchedule } from "./asset-runway.js";
 import { oalaArrangement, projectOalaYear } from "./oala-projection.js";
-import { MAX_SUMMARY_YEARS, summaryYears, toggleSummaryYear, annuityAtYear, summaryPhases } from "./oala-summary-selection.js";
+import { MAX_SUMMARY_YEARS, summaryYears, toggleSummaryYear, annuityAtYear, summaryPhases, incomeWithAllowance } from "./oala-summary-selection.js";
 import { resolveLocalProductConfig, resolveProductConfig } from "../data/official/product-config.js";
 import { oalaScenarioValues, reserveSummary, retirementGap, migrateRetirementJourney, cumulativeScheduledIncome } from "./journey-model.js";
 import { fetchCloudJourney, validateCloudJourney } from "../data/presentation/cloud-journey.js";
@@ -407,7 +407,7 @@ function oalaCustomerData(){
  const phases=summaryPhases(schedule,fx,a.input.mode).map(phase=>{
    const values=phase.points.map(point=>{
      const allowance=projectOalaYear(o,a,point.year)?.allowance??0;
-     return {...point,allowance, total:point.guaranteedMonthly+point.extraMonthly+allowance};
+     return incomeWithAllowance(point,allowance);
    });
    return {...phase,points:values};
  });
@@ -423,9 +423,10 @@ function oalaCustomerData(){
      label:phase.label+' · 第'+point.year+'保單年',
      amount:hkd(point.total),suffix:'／月',
      lines:['年金 '+hkd(point.guaranteedMonthly+point.extraMonthly)+' ＋ 長生津 '+hkd(point.allowance),
-       '保證收入 '+hkd(point.guaranteedMonthly)+' ＋ 額外收入 '+hkd(point.extraMonthly)]
+       '保證收入 '+hkd(point.guaranteedMonthly)+' ＋ 額外收入 '+hkd(point.extraMonthly),
+       hkd(point.annualTotal)+'／年（年金 '+hkd(point.guaranteedAnnual+point.extraAnnual)+' ＋ 長生津 '+hkd(point.annualAllowance)+'）']
    }))),
-   ...comparison.map(([label,value])=>({label:label+'可支持',amount:value,lines:[]}))
+   ...comparison.map(([label,value])=>({label:label+'可支持',amount:value,suffix:'',lines:[]}))
  ];
  return {title:'長者生活津貼及每月收入總結',rows,highlights,phases,comparison};
 }
@@ -442,7 +443,9 @@ function renderOalaSummary(){
  <small>保證 ${hkd(v.guaranteedMonthly)} ＋ 額外 ${hkd(v.extraMonthly)}</small></div>
  <b aria-hidden="true">＋</b>
  <div class="oala-income-box"><span>長者生活津貼</span><strong>${hkd(v.allowance)}</strong><small>每月津貼</small></div></div>
- <div class="oala-period-total"><span>每月總額</span><strong>${hkd(v.total)}／月</strong></div></div>`).join('')}
+ <div class="oala-period-total"><span>每月總額</span><strong>${hkd(v.total)}／月</strong></div>
+ <div class="oala-period-total"><span>每年總額</span><strong>${hkd(v.annualTotal)}／年</strong></div>
+ <p>年金 ${hkd(v.guaranteedAnnual+v.extraAnnual)} ＋ 長生津 ${hkd(v.annualAllowance)}／年</p></div>`).join('')}
  </article>`).join('')}</div>
  <section class="panel"><h2>資產可支持到幾歲</h2><div class="oala-projection-cards">
  ${data.comparison.map(([label,value])=>`<article class="panel"><h3>${html(label)}</h3><strong class="projection-amount">${html(value)}</strong></article>`).join('')}</div></section>

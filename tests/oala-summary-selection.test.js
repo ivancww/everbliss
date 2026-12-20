@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summaryYears,toggleSummaryYear,annuityAtYear,summaryPhases} from '../src/app/oala-summary-selection.js';
-import {calculateOutcome} from '../src/calculations/full-outcomes.js';
+import {summaryYears,toggleSummaryYear,annuityAtYear,summaryPhases,incomeWithAllowance} from '../src/app/oala-summary-selection.js';
 
 test('customer timepoints are unique, bounded and limited to four',()=>{
   assert.deepEqual(summaryYears(null,35,'immediate'),[1,8]);
@@ -22,4 +21,12 @@ test('phase boundaries follow payout timing and cumulative amounts use actual ro
  assert.equal(late[1].points[0].extraMonthly,100);
  assert.equal(annuityAtYear(schedule,8,2).cumulativeGuaranteed,7200);
  assert.equal(annuityAtYear(schedule,8,2).cumulativeExtra,1200);
+});
+
+test('monthly and annual totals include the same allowance and annuity components',()=>{
+ const point=annuityAtYear([{attainedAge:66,annualGuaranteedIncome:12000,annualNonGuaranteedIncome:6000}],1,1);
+ const totals=incomeWithAllowance(point,4000);
+ assert.equal(totals.total,5500);
+ assert.equal(totals.annualAllowance,48000);
+ assert.equal(totals.annualTotal,66000);
 });

@@ -22,7 +22,7 @@ export function annuityAtYear(schedule, year, fx) {
     guaranteed:sum.guaranteed+Number(v.annualGuaranteedIncome)*fx,
     extra:sum.extra+Number(v.annualNonGuaranteedIncome)*fx
   }),{guaranteed:0,extra:0});
-  return {year, age:row.attainedAge, guaranteedMonthly:guaranteed/12, extraMonthly:extra/12,
+  return {year, age:row.attainedAge, guaranteedAnnual:guaranteed, extraAnnual:extra, guaranteedMonthly:guaranteed/12, extraMonthly:extra/12,
     cumulativeGuaranteed:cumulative.guaranteed,cumulativeExtra:cumulative.extra};
 }
 export function summaryPhases(schedule, fx, mode) {
@@ -32,4 +32,11 @@ export function summaryPhases(schedule, fx, mode) {
       points:mode === 'deferred' ? [6] : [1]},
     {label:'第8保單年起', detail:'保證收入及額外收入', points:[8]}
   ].map(phase=>({...phase, points:phase.points.map(y=>annuityAtYear(schedule,y,fx)).filter(Boolean)}));
+}
+
+export function incomeWithAllowance(point, allowance) {
+  const annualAllowance = allowance * 12;
+  return {...point, allowance, annualAllowance,
+    total:point.guaranteedMonthly + point.extraMonthly + allowance,
+    annualTotal:point.guaranteedAnnual + point.extraAnnual + annualAllowance};
 }
