@@ -457,7 +457,7 @@ function renderOalaSummaryTimepoints(){
 root.addEventListener("change",async event=>{
  if(!event.target.matches('[data-oala-summary-year]'))return;
  state.oala.selectedPolicyYear=Number(event.target.value);
- await persist();render();
+ render();await persist();
 });
 function renderOalaSummary(){
  const data=oalaCustomerData();
@@ -616,7 +616,7 @@ root.addEventListener("click",async event=>{
   if(action==="oala-toggle-year"){
    const a=currentOalaArrangement(),length=a.assessed?.outcome?.schedule?.length??0;
    state.oala.summaryYears=toggleSummaryYear(oalaSelectedYears(a),Number(state.oala.selectedPolicyYear)||1,length,a.input?.mode);
-   if(state.page==="oalaSummary"){await persist();render();}else{updateOalaProjectionView();await persist();}return;
+   if(state.page==="oalaSummary"){render();await persist();}else{updateOalaProjectionView();await persist();}return;
   }
   if(action==="oala-benefits"){if(!currentOalaArrangement().available)return;return setPage("oalaBenefits");}
   if(action==="oala-summary"){if(!oalaCustomerData())return;return setPage("oalaSummary");}
