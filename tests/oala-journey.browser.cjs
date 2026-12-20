@@ -48,6 +48,13 @@ async function run(browser,name,viewport){
  assert.ok(Number(later.replace(/\D/g,''))<Number(first.replace(/\D/g,'')));
  assert.match(await page.locator('.oala-after').innerText(),/額外收入/);
  assert.match(await page.locator('.oala-after').innerText(),/累積領取/);
+ await page.locator('[data-oala-year="2"]').click();
+ await page.locator('[data-action=oala-toggle-year]').click();
+ await page.locator('[data-oala-year="3"]').first().click();
+ await page.locator('[data-action=oala-toggle-year]').click();
+ await page.locator('[data-oala-year="4"]').first().click();
+ assert.equal(await page.locator('[data-action=oala-toggle-year]').isDisabled(),true);
+ assert.equal(await page.locator('.oala-timepoint').count(),4);
  await page.locator('[data-oala-mode=deferred]').click();
  await page.waitForFunction(()=>document.querySelector('[data-oala-year="6"]')?.getAttribute('aria-pressed')==='true');
  assert.match(await page.locator('[data-oala-year="6"]').innerText(),/71歲/);
@@ -55,9 +62,17 @@ async function run(browser,name,viewport){
  await page.waitForFunction(()=>document.querySelector('[data-oala-year="1"]')?.getAttribute('aria-pressed')==='true');
  await page.locator('[data-oala-custom-premium]').fill('1600000');
  await page.locator('[data-action=oala-benefits]').click();
+ assert.equal(await page.locator('.oala-benefit-image').count(),4);
+ assert.equal(await page.locator('.oala-benefit-image').first().evaluate(el=>el.complete&&el.naturalWidth===1067),true);
  await page.locator('[data-action=oala-summary]').click();
  await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
  assert.match(await page.locator('.customer-summary').innerText(),/1,600,000/);
+ assert.equal(await page.locator('.oala-period').count(),2);
+ assert.equal(await page.locator('.oala-period-total').count(),2);
+ assert.match(await page.locator('.oala-period').first().innerText(),/首7年/);
+ assert.match(await page.locator('.oala-period').last().innerText(),/第8保單年起/);
+ assert.match(await page.locator('.oala-projection-cards').innerText(),/現有資產＋年金/);
+ assert.doesNotMatch(await page.locator('.customer-summary').innerText(),/預計結餘/);
  const pending=page.waitForEvent('download');await page.locator('[data-action=poster-download]').click();
  const download=await pending;assert.match(download.suggestedFilename(),/長者生活津貼總結.png$/);
  if(process.env.CI){require('node:fs').mkdirSync('qa-screenshots',{recursive:true});await page.screenshot({path:'qa-screenshots/'+name+'-oala-summary.png',fullPage:true});}
@@ -82,3 +97,4 @@ async function offline(browser){const ctx=await browser.newContext(),page=await 
  await offline(browser);
  }finally{await browser?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+
