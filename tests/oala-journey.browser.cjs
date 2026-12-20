@@ -63,7 +63,7 @@ async function run(browser,name,viewport){
  await page.locator('[data-oala-custom-premium]').fill('1600000');
  await page.locator('[data-action=oala-benefits]').click();
  assert.equal(await page.locator('.oala-benefit-image').count(),4);
- assert.equal(await page.locator('.oala-benefit-image').first().evaluate(el=>el.complete&&el.naturalWidth===1067),true);
+ await page.waitForFunction(()=>[...document.querySelectorAll('.oala-benefit-image')].every(el=>el.complete&&el.naturalWidth===1067));
  await page.locator('[data-action=oala-summary]').click();
  await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
  assert.match(await page.locator('.customer-summary').innerText(),/1,600,000/);

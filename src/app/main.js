@@ -357,7 +357,7 @@ function oalaTimepointContent(){
  <button type="button" class="button secondary" data-action="oala-toggle-year" ${(!selected&&years.length>=MAX_SUMMARY_YEARS)||(selected&&years.length===1)?'disabled':''}>${selected?'移除此歲數':'加入此歲數'}</button>
  <div class="oala-timepoint-list">${years.map(y=>{
    const v=annuityAtYear(schedule,y,Number(a.input.fx));
-   return `<article class="oala-timepoint"><button type="button" class="text-button" data-oala-year="${y}">${v.age}歲 · 第${y}年</button>
+   return `<article class="oala-timepoint"><button type="button" class="text-button" data-oala-jump="${y}">${v.age}歲 · 第${y}年</button>
    <strong>${hkd(v.cumulativeGuaranteed+v.cumulativeExtra)}</strong><small>累積領取年金</small></article>`;
  }).join('')}</div></div>`;
 }
@@ -575,8 +575,8 @@ root.addEventListener("click",async event=>{
   const multi=event.target.closest("[data-multi-choice]");if(multi){const field=multi.dataset.multiChoice;const value=multi.dataset.value;const selected=Array.isArray(state[field])?state[field]:[];state[field]=selected.includes(value)?selected.filter(x=>x!==value):[...selected,value];if(field==="concerns")state.concern=state[field][0]||null;await persist();render();return;}
   const actionEl=event.target.closest("[data-action]");const choiceEl=event.target.closest("[data-choice]");
   if(choiceEl){const field=choiceEl.dataset.choice;const value=choiceEl.dataset.value;if(field==="concern"){const selected=present()["j01.concernChoices"][Number(value)];state.concern=state.concern===selected?"":selected;}else state[field]=value;await persist();render();return;}
-  const oalaYearEl=event.target.closest("[data-oala-year]");
-  if(oalaYearEl){state.oala.selectedPolicyYear=n(oalaYearEl.dataset.oalaYear);updateOalaProjectionView();await persist();return;}
+  const oalaYearEl=event.target.closest("[data-oala-year], [data-oala-jump]");
+  if(oalaYearEl){state.oala.selectedPolicyYear=n(oalaYearEl.dataset.oalaYear??oalaYearEl.dataset.oalaJump);updateOalaProjectionView();await persist();return;}
   const outcomeEl=event.target.closest("[data-outcome]");const yearEl=event.target.closest("[data-year]");if(outcomeEl){state.selectedOutcomeView=outcomeEl.dataset.outcome;await persist();render();return;}if(yearEl){state.selectedPolicyYear=n(yearEl.dataset.year);state.selectedPolicyYearTouched=true;await persist();render();const selected=root.querySelector(`[data-year="${state.selectedPolicyYear}"]`);const scroller=selected?.parentElement;if(selected&&scroller){scroller.scrollLeft=selected.offsetLeft-scroller.offsetLeft-scroller.clientWidth/2+selected.offsetWidth/2;selected.focus({preventScroll:true});}return;}
   if(!actionEl)return;const action=actionEl.dataset.action;
   if(action==="oala-back"){return setPage(state.page==="oalaSummary"?"oalaBenefits":state.page==="oalaBenefits"?"oalaResult":state.page==="oalaResult"?"oalaInputs":state.page==="oalaInputs"?"oalaPitch":state.page==="oalaIntro"?"oalaPitch":"home");}
