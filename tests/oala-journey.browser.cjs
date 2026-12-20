@@ -23,6 +23,16 @@ async function run(browser,name,viewport){
  assert.match(await page.locator('.oala-after').innerText(),/長生津每年津貼/);
  assert.equal(await page.locator('.oala-before .oala-runway-age').count(),1);
  assert.match(await page.locator('.oala-operation').innerText(),/保留資產/);
+ assert.doesNotMatch(await page.locator('.oala-projection-cards').innerText(),/假設獲批/);
+ const note=page.locator('.oala-balance-note');
+ assert.equal(await note.evaluate(el=>el.open),false);
+ await note.locator('summary').click();
+ assert.match(await note.innerText(),/起始流動備用現金＝現有資產/);
+ await note.locator('summary').click();
+ const left=await page.locator('.oala-before .oala-runway-age').boundingBox();
+ const right=await page.locator('.oala-annuity-duration').boundingBox();
+ assert.ok(Math.abs(left.y-right.y)<3,'comparison duration rows align');
+
 
  await page.locator('[data-oala-year="1"]').click();
  const first=await page.locator('.oala-before .projection-amount').innerText();
