@@ -277,7 +277,7 @@
 .oala-path-intro .oala-pitch-panel p{margin:0}
 .oala-path-intro .oala-pitch-panel p+p{margin-top:6px}
 .oala-path-benefits .scenario-benefits{gap:10px}
-.oala-path-benefits .oala-benefit-image{height:clamp(72px,calc(50dvh - 145px),300px);aspect-ratio:auto;object-fit:contain;background:#f6f8fb}
+.oala-path-benefits .oala-benefit-image{height:clamp(72px,calc(50dvh - 165px),300px);aspect-ratio:auto;object-fit:contain;background:#f6f8fb}
 .oala-path-benefits .scenario-benefit h2{margin:0;padding:6px 12px;line-height:1.3}
 .oala-path-benefits .lead{margin:8px 0;line-height:1.4}
 .oala-path .button-row{margin-top:12px}
