@@ -15,23 +15,46 @@ async function run(browser,name,viewport){
  await page.getByRole('heading',{name:'同一筆資產，如何制造長者生活津貼＋每月收入！？'}).waitFor();
  assert.equal(await page.locator('.oala-half-cards').count(),0);
  await page.locator('[data-oala-spending]').fill('10000');
- assert.equal(await page.locator('.oala-spending-panel [data-oala-spending]').count(),1);
+ assert.equal(await page.locator('.oala-input-comparison .oala-spending-panel [data-oala-spending]').count(),1);
+ assert.equal(await page.locator('.oala-input-comparison .oala-minimum-panel').count(),1);
  assert.equal(await page.locator('.oala-result-page .oala-settings').count(),0);
  assert.equal(await page.locator('.oala-result-page [data-action=oala-inputs]').count(),0);
  assert.match(await page.locator('.oala-after').innerText(),/長生津每月津貼/);
  assert.match(await page.locator('.oala-after').innerText(),/長生津每年津貼/);
- assert.equal(await page.locator('.oala-runway-age').count(),2);
+ assert.equal(await page.locator('.oala-before .oala-runway-age').count(),1);
+ assert.match(await page.locator('.oala-operation').innerText(),/保留資產/);
+ assert.doesNotMatch(await page.locator('.oala-projection-cards').innerText(),/假設獲批/);
+ const note=page.locator('.oala-balance-note');
+ assert.equal(await note.evaluate(el=>el.open),false);
+ await note.locator('summary').click();
+ assert.match(await note.innerText(),/起始流動備用現金＝現有資產/);
+ await note.locator('summary').click();
+ const left=await page.locator('.oala-before .oala-runway-age').boundingBox();
+ const right=await page.locator('.oala-annuity-duration').boundingBox();
+ assert.ok(Math.abs(left.y-right.y)<3,'comparison duration rows align');
+
 
  await page.locator('[data-oala-year="1"]').click();
  const first=await page.locator('.oala-before .projection-amount').innerText();
- assert.equal(await page.locator('[data-oala-range]').count(),0);
+ assert.equal(await page.locator('[data-oala-range]').count(),1);
+ await page.locator('[data-oala-range]').evaluate(el=>{el.value='8';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ assert.match(await page.locator('[data-oala-age-label]').innerText(),/73歲/);
+ assert.equal(await page.locator('[data-oala-year="8"]').getAttribute('aria-pressed'),'true');
  await page.locator('[data-oala-year="8"]').click();
  assert.equal(await page.locator('[data-oala-year="8"]').getAttribute('aria-pressed'),'true');
  assert.match(await page.locator('.oala-annuity-duration').innerText(),/終身/);
+ assert.doesNotMatch(await page.locator('.oala-after').innerText(),/至 100 歲仍未耗盡/);
  const later=await page.locator('.oala-before .projection-amount').innerText();
  assert.ok(Number(later.replace(/\D/g,''))<Number(first.replace(/\D/g,'')));
  assert.match(await page.locator('.oala-after').innerText(),/額外收入/);
  assert.match(await page.locator('.oala-after').innerText(),/累積領取/);
+ await page.locator('[data-oala-year="2"]').click();
+ await page.locator('[data-action=oala-toggle-year]').click();
+ await page.locator('[data-oala-year="3"]').first().click();
+ await page.locator('[data-action=oala-toggle-year]').click();
+ await page.locator('[data-oala-year="4"]').first().click();
+ assert.equal(await page.locator('[data-action=oala-toggle-year]').isDisabled(),true);
+ assert.equal(await page.locator('.oala-timepoint').count(),4);
  await page.locator('[data-oala-mode=deferred]').click();
  await page.waitForFunction(()=>document.querySelector('[data-oala-year="6"]')?.getAttribute('aria-pressed')==='true');
  assert.match(await page.locator('[data-oala-year="6"]').innerText(),/71歲/);
@@ -39,15 +62,24 @@ async function run(browser,name,viewport){
  await page.waitForFunction(()=>document.querySelector('[data-oala-year="1"]')?.getAttribute('aria-pressed')==='true');
  await page.locator('[data-oala-custom-premium]').fill('1600000');
  await page.locator('[data-action=oala-benefits]').click();
+ assert.equal(await page.locator('.oala-benefit-image').count(),4);
+ await page.waitForFunction(()=>[...document.querySelectorAll('.oala-benefit-image')].every(el=>el.complete&&el.naturalWidth===1067));
  await page.locator('[data-action=oala-summary]').click();
  await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
  assert.match(await page.locator('.customer-summary').innerText(),/1,600,000/);
+ assert.equal(await page.locator('.oala-period').count(),2);
+ assert.equal(await page.locator('.oala-period-total').count(),4);
+ assert.match(await page.locator('.oala-period').first().innerText(),/每年總額/);
+ assert.match(await page.locator('.oala-period').first().innerText(),/首7年/);
+ assert.match(await page.locator('.oala-period').last().innerText(),/第8保單年起/);
+ assert.match(await page.locator('.oala-projection-cards').innerText(),/現有資產＋年金/);
+ assert.doesNotMatch(await page.locator('.customer-summary').innerText(),/預計結餘/);
  const pending=page.waitForEvent('download');await page.locator('[data-action=poster-download]').click();
  const download=await pending;assert.match(download.suggestedFilename(),/長者生活津貼總結.png$/);
  if(process.env.CI){require('node:fs').mkdirSync('qa-screenshots',{recursive:true});await page.screenshot({path:'qa-screenshots/'+name+'-oala-summary.png',fullPage:true});}
  await page.locator('[data-action=oala-back]').click();
  await page.locator('[data-action=oala-back]').click();
- await page.locator('[data-oala-year="1"]').waitFor();
+ await page.locator('[data-oala-range]').waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  console.log('PASS '+name+': OALA projection, timing, custom premium and PNG');
  }finally{await ctx.close()}
@@ -66,3 +98,4 @@ async function offline(browser){const ctx=await browser.newContext(),page=await 
  await offline(browser);
  }finally{await browser?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+
