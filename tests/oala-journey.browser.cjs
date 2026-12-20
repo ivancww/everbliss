@@ -8,7 +8,15 @@ async function run(browser,name,viewport){
  try{
  await page.goto('http://127.0.0.1:4173/');
  await page.locator('.home-card-oala').click();
+ if(name==='iPad')assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'01 fits iPad viewport');
  await page.locator('[data-action=oala-inputs]').click();
+ assert.equal(await page.locator('.oala-asset-grid > .field').count(),6);
+ assert.equal(await page.locator('.oala-asset-grid [data-oala="bankAnnualInterestPct"]').count(),0);
+ if(name==='iPad'){
+  const columns=await page.locator('.oala-asset-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  assert.equal(columns,3);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'asset inputs fit iPad viewport');
+ }
  await page.locator('#oala-currentAssets').fill('2000000');
  await page.locator('#oala-currentMonthlyIncome').fill('0');
  await page.locator('[data-action=oala-results]').click();
@@ -57,6 +65,7 @@ async function run(browser,name,viewport){
  await page.locator('[data-oala-custom-premium]').fill('1600000');
  await page.locator('[data-action=oala-benefits]').click();
  assert.equal(await page.locator('.oala-benefit-image').count(),4);
+ if(name==='iPad')assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'04 fits iPad viewport');
  await page.waitForFunction(()=>[...document.querySelectorAll('.oala-benefit-image')].every(el=>el.complete&&el.naturalWidth===1067));
  await page.locator('[data-action=oala-summary]').click();
  await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
