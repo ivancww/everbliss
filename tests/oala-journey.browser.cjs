@@ -48,13 +48,7 @@ async function run(browser,name,viewport){
  assert.ok(Number(later.replace(/\D/g,''))<Number(first.replace(/\D/g,'')));
  assert.match(await page.locator('.oala-after').innerText(),/額外收入/);
  assert.match(await page.locator('.oala-after').innerText(),/累積領取/);
- await page.locator('[data-oala-year="2"]').click();
- await page.locator('[data-action=oala-toggle-year]').click();
- await page.locator('[data-oala-year="3"]').first().click();
- await page.locator('[data-action=oala-toggle-year]').click();
- await page.locator('[data-oala-year="4"]').first().click();
- assert.equal(await page.locator('[data-action=oala-toggle-year]').isDisabled(),true);
- assert.equal(await page.locator('.oala-timepoint').count(),4);
+ assert.equal(await page.locator('[data-action=oala-toggle-year]').count(),0);
  await page.locator('[data-oala-mode=deferred]').click();
  await page.waitForFunction(()=>document.querySelector('[data-oala-year="6"]')?.getAttribute('aria-pressed')==='true');
  assert.match(await page.locator('[data-oala-year="6"]').innerText(),/71歲/);
@@ -66,6 +60,16 @@ async function run(browser,name,viewport){
  await page.waitForFunction(()=>[...document.querySelectorAll('.oala-benefit-image')].every(el=>el.complete&&el.naturalWidth===1067));
  await page.locator('[data-action=oala-summary]').click();
  await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
+ await page.locator('[data-oala-summary-year]').selectOption('2');
+ await page.locator('[data-action=oala-toggle-year]').click();
+ await page.locator('[data-oala-summary-year]').selectOption('3');
+ await page.locator('[data-action=oala-toggle-year]').click();
+ await page.locator('[data-oala-summary-year]').selectOption('4');
+ assert.equal(await page.locator('[data-action=oala-toggle-year]').isDisabled(),true);
+ assert.equal(await page.locator('.oala-summary-timepoints .oala-timepoint').count(),4);
+ const cards=page.locator('.oala-summary-comparison .oala-projection-cards > article');
+ const before=await cards.nth(0).boundingBox(),after=await cards.nth(1).boundingBox();
+ assert.ok(before.x<after.x && Math.abs(before.y-after.y)<3,'summary cards appear side by side');
  assert.match(await page.locator('.customer-summary').innerText(),/1,600,000/);
  assert.equal(await page.locator('.oala-period').count(),2);
  assert.equal(await page.locator('.oala-period-total').count(),4);
@@ -90,7 +94,8 @@ async function offline(browser){const ctx=await browser.newContext(),page=await 
  await page.locator('.home-card-oala').click();await page.locator('[data-action=oala-inputs]').click();
  await page.getByRole('heading',{name:'了解長生津資格'}).waitFor();
  assert.equal(await page.evaluate(async()=>!!await(await caches.open((await caches.keys()).find(x=>x.startsWith('everbliss-shell-')))).match('./src/app/oala-projection.js')),true);
- console.log('PASS offline: OALA projection cached');
+ assert.equal(await page.evaluate(async()=>!!await(await caches.open((await caches.keys()).find(x=>x.startsWith('everbliss-shell-')))).match('./src/app/oala-poster.js')),true);
+ console.log('PASS offline: OALA projection and poster cached');
  }finally{await ctx.close()}}
 (async()=>{const server=spawn(process.execPath,['scripts/serve.js'],{stdio:'ignore'});let browser;
  try{await ready();browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
@@ -98,4 +103,5 @@ async function offline(browser){const ctx=await browser.newContext(),page=await 
  await offline(browser);
  }finally{await browser?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+
 
