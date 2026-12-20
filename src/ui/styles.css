@@ -308,3 +308,4 @@
  .oala-path-inputs .field-grid{gap:8px 12px}
  .oala-path-inputs .field input,.oala-path-inputs .field select{min-height:42px}
 }
+.oala-path .button-row{position:static;background:none;padding:0}
