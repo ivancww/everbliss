@@ -25,8 +25,8 @@ test('OALA starts with requirements before inputs, while cashflow keeps original
  assert.match(inputs,/data-oala="age"/);
  assert.match(inputs,/現有可評估資產/);
  assert.match(inputs,/現有每月收入/);
- assert.doesNotMatch(inputs,/每月生活開支/);
- assert.match(inputs,/銀行年利率/);
+ assert.match(inputs,/monthlySpending/);
+ assert.doesNotMatch(inputs,/銀行年利率|bankAnnualInterestPct/);
  assert.match(inputs,/data-oala="gender"/);
  assert.match(inputs,/data-action="oala-results"/);
  assert.doesNotMatch(plan,/renderIntegratedOalaInputs\(\)/);
@@ -129,3 +129,4 @@ test('OALA summary uses the selected scenario and provides PNG sharing',()=>{
  assert.match(result,/poster-download/);
  assert.match(source,/data-action="oala-summary"/);
 });
+
