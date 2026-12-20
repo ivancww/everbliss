@@ -224,3 +224,22 @@
 .oala-operation{margin-top:16px;padding:14px 18px;border-radius:12px;background:#f3f6fb;color:#344d70}
 .oala-operation h3{margin:0 0 5px;font-size:1rem}
 .oala-operation p{margin:0;line-height:1.55}
+
+/* Align the comparison duration row and keep the totals at the foot of the card. */
+.oala-projection-cards{row-gap:0}
+.oala-projection-cards>article{min-width:0}
+.oala-card-main{min-width:0}
+.oala-projection-cards .oala-runway-age{margin-top:12px}
+.oala-card-footer{border-top:1px solid #ccd9ec;margin-top:12px;padding-top:10px;min-width:0}
+.oala-card-footer .projection-total{border:0;padding:0;margin:0}
+.oala-balance-note{font-size:.9rem;margin-top:8px}
+.oala-balance-note summary{cursor:pointer;min-height:36px;display:list-item;padding:5px 0}
+.oala-balance-note p{line-height:1.5}
+@supports(grid-template-rows:subgrid){
+ .oala-projection-cards>article{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
+ .oala-projection-cards .oala-runway-age{margin-top:12px}
+ .oala-footer-spacer{visibility:hidden}
+}
+@supports not (grid-template-rows:subgrid){
+ .oala-footer-spacer{display:none}
+}
