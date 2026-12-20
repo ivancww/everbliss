@@ -15,7 +15,7 @@ import { resolveLocalOfficialDataset, resolveOfficialDataset } from "../data/off
 import { formatOutcomeAmount, restorePlanInputs, validatePlanPremiumHkd } from "./plan-input.js";
 import { premiumFeatureEligibility } from "./premium-feature-eligibility.js";
 import { simulateAssetRunway, guaranteedAnnuityMonthlySchedule } from "./asset-runway.js";
-import { oalaArrangement, projectOalaYear } from "./oala-projection.js";
+import { oalaArrangement, projectOalaYear as projectOalaYearWithInterest } from "./oala-projection.js";
 import { MAX_SUMMARY_YEARS, summaryYears, toggleSummaryYear, annuityAtYear, summaryPhases, incomeWithAllowance } from "./oala-summary-selection.js";
 import { resolveLocalProductConfig, resolveProductConfig } from "../data/official/product-config.js";
 import { oalaScenarioValues, reserveSummary, retirementGap, migrateRetirementJourney, cumulativeScheduledIncome } from "./journey-model.js";
@@ -315,13 +315,13 @@ function oalaModeControls(){
  const mode=state.oala.accumulation??'immediate';
  return `<div class="result-mode" role="group" aria-label="年金開始時間">${[['immediate','即期'],['deferred','5年後']].map(([v,label])=>`<button type="button" class="segment ${mode===v?'active':''}" data-oala-mode="${v}" aria-pressed="${mode===v}">${label}</button>`).join('')}</div>`;
 }
-function projectOalaJourneyYear(o, arrangement, year){
- return projectOalaYear({...o,bankAnnualInterestPct:0},arrangement,year);
+function projectOalaYear(o, arrangement, year){
+ return projectOalaYearWithInterest({...o,bankAnnualInterestPct:0},arrangement,year);
 }
 function oalaProjectionContent(){
  const o=state.oala, arrangement=currentOalaArrangement();
  if(!arrangement.available)return '<p class="alert">請檢查資產、收入及年金保費，暫未有可行安排。</p>';
- const p=projectOalaJourneyYear(o,arrangement,o.selectedPolicyYear??1);
+ const p=projectOalaYear(o,arrangement,o.selectedPolicyYear??1);
  if(!p)return '';
  const amount=v=>v===null?'請輸入每月生活費':hkd(v);
  const runway=(age,result)=>age===null?'請輸入每月生活費':result?.exhausted?'約 '+age+' 歲':'至 100 歲仍未耗盡';
@@ -405,12 +405,12 @@ function updateOalaProjectionView(){
  if(selected&&scroller)scroller.scrollLeft=selected.offsetLeft-scroller.offsetLeft-scroller.clientWidth/2+selected.offsetWidth/2;
 }
 function oalaCustomerData(){
- const o=state.oala,a=currentOalaArrangement(),p=projectOalaJourneyYear(o,a,o.selectedPolicyYear??1);
+ const o=state.oala,a=currentOalaArrangement(),p=projectOalaYear(o,a,o.selectedPolicyYear??1);
  if(!p)return null;
  const schedule=a.assessed.outcome.schedule, fx=Number(a.input.fx);
  const phases=summaryPhases(schedule,fx,a.input.mode).map(phase=>{
    const values=phase.points.map(point=>{
-     const allowance=projectOalaJourneyYear(o,a,point.year)?.allowance??0;
+     const allowance=projectOalaYear(o,a,point.year)?.allowance??0;
      return incomeWithAllowance(point,allowance);
    });
    return {...phase,points:values};
@@ -423,7 +423,7 @@ function oalaCustomerData(){
  const comparison=[['現有資產',runway(p.beforeRunwayAge,p.beforeRunway)],
    ['現有資產＋年金',runway(p.afterRunwayAge,p.afterRunway)]];
  const points=oalaSelectedYears(a).map(year=>{
-   const v=projectOalaJourneyYear(o,a,year);
+   const v=projectOalaYear(o,a,year);
    return {year,age:v.age,guaranteed:v.cumulativeGuaranteed,extra:v.cumulativeExtra,
      total:v.cumulativeGuaranteed+v.cumulativeExtra};
  });
