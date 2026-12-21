@@ -1,7 +1,7 @@
 import {formatSummaryHkd} from './retirement-summary.js';
 
 // The customer image uses the same selected years and comparison as the page.
-export async function createOalaPoster({title, rows, phases, comparison, points, benefits = []}) {
+export async function createOalaPoster({title, rows, phases, comparison, points, benefits = [], benefitImages = []}) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
@@ -37,6 +37,29 @@ export async function createOalaPoster({title, rows, phases, comparison, points,
   text(title, margin + 8, 92, inner - 16, 32, 700, '#ffffff');
   text('個人規劃 · 客戶總結', margin + 8, 122, inner - 16, 16, 400, '#dce8ff');
   let y = 154;
+  // Load selected lifestyle illustrations before drawing the PNG.
+  const images = await Promise.all(benefitImages.map(async item => {
+    if (typeof Image === 'undefined') return null;
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = new URL('../../assets/oala/' + item.image + '.jpeg', import.meta.url).href;
+    });
+  }));
+  if (benefitImages.length) {
+    text('希望擁有的退休生活', margin, y + 22, inner, 22, 700, '#233556');
+    y += 36;
+    const w = (inner - gap * (benefitImages.length - 1)) / benefitImages.length;
+    const h = w * 3 / 4;
+    const top = y;
+    const captions = benefitImages.map((item, i) => {
+      const x = margin + i * (w + gap), img = images[i];
+      if (img) blocks.push(c => c.drawImage(img, x, top, w, h));
+      return text(item.label, x + 4, top + h + 22, w - 8, 16, 600, '#294990');
+    });
+    y += h + 26 + Math.max(...captions) + 12;
+  }
   for (const phase of phases) for (const v of phase.points) {
     const f = formatSummaryHkd;
     const lines = [
@@ -55,18 +78,20 @@ export async function createOalaPoster({title, rows, phases, comparison, points,
     y = Math.max(y + 170, lineY + 5);
   }
   y += 22;
-  text('資產可支持到幾歲', margin, y, inner, 22, 700, '#233556');
+  text('資產及年金可支持情況', margin, y, inner, 22, 700, '#233556');
   y += 16;
   const half = (inner - gap) / 2;
-  const compareLines = comparison.map(([label, value]) => [
-    wrap(label, half - 28, 19, 650), wrap(value, half - 28, 25, 700)
+  const compareLines = comparison.map(([label, value, detail]) => [
+    wrap(label, half - 28, 19, 650), wrap(value, half - 28, 25, 700),
+    detail ? wrap(detail, half - 28, 15, 500) : []
   ]);
-  const compareHeight = Math.max(...compareLines.map(([a,b]) => 24 + a.length * 25 + b.length * 31));
-  comparison.forEach(([label,value], i) => {
+  const compareHeight = Math.max(...compareLines.map(([a,b,c]) => 40 + a.length * 25 + b.length * 31 + c.length * 21));
+  comparison.forEach(([label,value,detail], i) => {
     const x = margin + i * (half + gap);
-    card(x, y, half, compareHeight, '#eaf0ff');
-    const used = text(label, x + 14, y + 27, half - 28, 19, 650, '#294990');
-    text(value, x + 14, y + 35 + used, half - 28, 25, 700, '#294990');
+    card(x, y, half, compareHeight, '#e0f2eb');
+    const used = text(label, x + 14, y + 27, half - 28, 19, 650, '#205b49');
+    const amountHeight = text(value, x + 14, y + 35 + used, half - 28, 25, 700, '#205b49');
+    if (detail) text(detail, x + 14, y + 43 + used + amountHeight, half - 28, 15, 500, '#205b49');
   });
   y += compareHeight + 22;
   const noteHeight = text('資產試算不計銀行利息及額外收入，長生津須視乎資格及審批。', margin, y, inner, 16, 400, '#536581');
@@ -83,12 +108,12 @@ export async function createOalaPoster({title, rows, phases, comparison, points,
     wrap(point.amount, pointWidth - 20, 19, 700).length * 25));
   pointCards.forEach((point, i) => {
     const x = margin + i * (pointWidth + gap);
-    card(x, y, pointWidth, pointHeight, '#edf3fb');
-    const used = text(point.label, x + 10, y + 22, pointWidth - 20, 15, 600, '#28466e');
-    text(point.amount, x + 10, y + 28 + used, pointWidth - 20, 19, 700, '#28466e');
+    card(x, y, pointWidth, pointHeight, '#fff1d7');
+    const used = text(point.label, x + 10, y + 22, pointWidth - 20, 15, 600, '#704611');
+    text(point.amount, x + 10, y + 28 + used, pointWidth - 20, 19, 700, '#704611');
   });
   y += pointHeight + 28;
-  if (benefits.length) {
+  if (benefits.length && !benefitImages.length) {
     text('希望擁有的退休生活', margin, y, inner, 22, 700, '#233556');
     y += 18;
     const used = text(benefits.join('　·　'), margin, y + 18, inner, 19, 600, '#294990');
