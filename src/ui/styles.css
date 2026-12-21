@@ -267,3 +267,45 @@
  .oala-input-comparison .result-hero .result-amount{font-size:clamp(16px,4.5vw,26px)}
  .oala-input-comparison .field input{padding:8px;min-height:44px;font-size:16px}
 }
+
+
+/* Compact OALA introduction and benefits, sized to the available viewport. */
+.oala-path-intro,.oala-path-benefits{width:100%}
+.oala-path-intro .oala-pitch-images{margin:12px 0;gap:12px}
+.oala-path-intro .oala-pitch-images img{height:clamp(100px,40dvh,340px);object-fit:contain}
+.oala-path-intro .oala-pitch-panel{padding:clamp(12px,2dvh,22px)}
+.oala-path-intro .oala-pitch-panel p{margin:0}
+.oala-path-intro .oala-pitch-panel p+p{margin-top:6px}
+.oala-path-benefits .scenario-benefits{gap:10px}
+.oala-path-benefits .oala-benefit-image{height:clamp(72px,calc(50dvh - 165px),300px);aspect-ratio:auto;object-fit:contain;background:#f6f8fb}
+.oala-path-benefits .scenario-benefit h2{margin:0;padding:6px 12px;line-height:1.3}
+.oala-path-benefits .lead{margin:8px 0;line-height:1.4}
+.oala-path .button-row{margin-top:12px}
+.oala-asset-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.oala-asset-grid .field{min-width:0}
+.oala-path-inputs .oala-limits,.oala-path-inputs .panel{padding:clamp(12px,2dvh,22px);margin:10px 0}
+.oala-path-inputs .field-hint{margin:8px 0 0}
+.oala-timepoint-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oala-timepoint-controls select{min-height:44px;padding:8px 12px;border:1px solid var(--ava-color-control-border);border-radius:10px;background:white;color:inherit;font:inherit}
+.oala-summary-comparison .oala-projection-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.oala-summary-comparison .oala-before{background:#e8f3ef;color:#235e50}
+.oala-summary-comparison .oala-after{background:#eaf0ff;color:#294990}
+.oala-summary-timepoints .oala-timepoint-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:650px){
+ .oala-asset-grid{gap:8px}
+ .oala-asset-grid .field label{font-size:13px}
+ .oala-asset-grid input,.oala-asset-grid select{padding:8px;min-width:0;width:100%}
+ .oala-summary-timepoints .oala-timepoint-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .oala-path-benefits .scenario-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .oala-path-benefits .scenario-benefit h2{font-size:.9rem}
+}
+@media(max-height:850px){
+ .app-frame:has(.oala-path){padding-top:env(safe-area-inset-top)}
+ main:has(.oala-path){margin-top:6px}
+ .oala-path .eyebrow{margin:0}
+ .oala-path h1{margin:4px 0 8px;font-size:clamp(22px,3dvh,32px)}
+ .oala-path-inputs .oala-limit-grid>div{padding:8px}
+ .oala-path-inputs .field-grid{gap:8px 12px}
+ .oala-path-inputs .field input,.oala-path-inputs .field select{min-height:42px}
+}
+.oala-path .button-row{position:static;background:none;padding:0}
