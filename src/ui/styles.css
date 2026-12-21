@@ -325,3 +325,12 @@
 @media(max-width:480px){
  .oala-summary-timepoints .oala-timepoint-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.oala-summary-comparison .oala-projection-cards .oala-before,
+.oala-summary-comparison .oala-projection-cards .oala-after{background:#e0f2eb;color:#205b49}
+.oala-summary-comparison article small{line-height:1.5}
+.oala-summary-timepoints .oala-timepoint{background:#fff1d7;color:#704611}
+.oala-summary-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px}
+.oala-summary-images figure{margin:0;overflow:hidden;border-radius:12px;background:#f4f5f8}
+.oala-summary-images img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
+.oala-summary-images figcaption{padding:8px 10px;font-weight:650}

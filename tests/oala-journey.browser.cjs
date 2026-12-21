@@ -73,7 +73,10 @@ async function run(browser,name,viewport){
  assert.equal(await page.locator('[data-oala-benefit][aria-pressed=true]').count(),2);
  await page.locator('[data-action=oala-summary]').click();
  await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
- assert.equal(await page.locator('.oala-summary-benefits .oala-benefit-tags span').count(),2);
+ assert.equal(await page.locator('.oala-summary-benefits figure').count(),2);
+ assert.equal(await page.locator('.oala-summary-comparison .oala-after .projection-amount').innerText(),'終身');
+ assert.ok(await page.locator('.oala-summary-benefits').evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('.oala-summary-periods')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+ await page.waitForFunction(()=>[...document.querySelectorAll('.oala-summary-images img')].every(img=>img.complete&&img.naturalWidth>0));
  assert.equal(await page.locator('.oala-summary-timepoints .oala-timepoint small').count(),0);
  await page.locator('[data-oala-summary-year]').selectOption('2');
  await page.locator('[data-action=oala-toggle-year]').click();
