@@ -342,10 +342,10 @@ function oalaProjectionContent(){
  <p class="oala-allowance">＋ 長生津每年津貼 ${hkd(p.allowance*12)}</p></div>
  <div class="oala-runway-age oala-annuity-duration"><span>年金運行至</span><strong>終身</strong></div>
  <div class="oala-card-footer"><p class="projection-total">累積領取年金 ${hkd(p.cumulativeGuaranteed+p.cumulativeExtra)}</p>
- <p>當時剩餘資產 <strong>${amount(p.after)}</strong></p>
+ <p>資產扣除年金保費後 <strong>${hkd(p.remainingAfterPremium)}</strong></p>
  <details class="oala-balance-note"><summary>剩餘資產備註</summary>
  <p>起始流動備用現金＝現有資產 ${hkd(p.initialAssets)} − 年金保費 ${hkd(arrangement.premium)} ＝ ${hkd(p.remainingAfterPremium)}。</p>
- <p>所選歲數的剩餘資產按生活費、現有收入、保證年金及長生津試算。</p></details></div></article></div>`;
+ <p>現有可評估資產扣除投入年金保費後的餘額。</p></details></div></article></div>`;
 }
 function oalaSelectedYears(a=currentOalaArrangement()){
  const schedule=a.assessed?.outcome?.schedule??[];
@@ -437,7 +437,7 @@ function oalaCustomerData(){
    }))),
    ...comparison.map(([label,value])=>({label:label+'可支持',amount:value,suffix:'',lines:[]}))
  ];
- return {title:'長者生活津貼及每月收入總結',rows,highlights,phases,comparison,points};
+ return {title:'長者生活津貼及每月收入總結',rows,highlights,phases,comparison,points,benefits:selectedOalaBenefits().map(v=>v.label)};
 }
 function renderOalaSummaryTimepoints(){
  const a=currentOalaArrangement(), schedule=a.assessed?.outcome?.schedule??[];
@@ -451,7 +451,7 @@ function renderOalaSummaryTimepoints(){
  <div class="oala-timepoint-list">${years.map(y=>{
    const v=annuityAtYear(schedule,y,Number(a.input.fx));
    return `<article class="oala-timepoint"><span>${v.age}歲 · 第${y}保單年</span>
-   <strong>${hkd(v.cumulativeGuaranteed+v.cumulativeExtra)}</strong><small>保證 ${hkd(v.cumulativeGuaranteed)} ＋ 額外 ${hkd(v.cumulativeExtra)}</small></article>`;
+   <strong>${hkd(v.cumulativeGuaranteed+v.cumulativeExtra)}</strong></article>`;
  }).join('')}</div></section>`;
 }
 root.addEventListener("change",async event=>{
@@ -479,20 +479,27 @@ function renderOalaSummary(){
  <section class="panel oala-summary-comparison"><h2>資產可支持到幾歲</h2><p class="field-hint">資產試算不計銀行利息及額外收入，長生津須視乎資格及審批。</p><div class="oala-projection-cards">
  ${data.comparison.map(([label,value],i)=>`<article class="panel ${i?"oala-after":"oala-before"}"><h3>${html(label)}</h3><strong class="projection-amount">${html(value)}</strong></article>`).join('')}</div></section>
  ${renderOalaSummaryTimepoints()}
+ ${data.benefits.length?`<section class="panel oala-summary-benefits"><h2>希望擁有的退休生活</h2><div class="oala-benefit-tags">${data.benefits.map(label=>`<span>${html(label)}</span>`).join('')}</div></section>`:''}
  <div class="panel"><ul class="summary-list customer-summary">${data.rows.map(([k,v])=>`<li><span>${html(k)}</span><strong>${html(v)}</strong></li>`).join('')}</ul></div>
  <p class="summary-note" data-poster-status role="status"></p>
  <div class="button-row"><div class="summary-actions"><button class="button secondary" data-action="poster-download" disabled>下載 PNG</button><button class="button" data-action="poster-share" disabled>分享 PNG</button><button class="button secondary" data-action="home">完成</button></div></div></section>`;
 }
-function renderOalaBenefits(){
+function oalaBenefitOptions(){
  const defaults=["保持生活質素","降低資產減少的擔憂","減輕子女負擔","退休生活更有預算"];
  const labels=cloudJourney?.benefits||defaults;
  const scenes=cloudJourney?.benefitScenes||[8,9,10,11];
  const images={8:'benefits-lifestyle',9:'benefits-reserve',10:'benefits-family',11:'benefits-budget'};
  const order=[10,8,11,9];
- const cards=labels.map((label,i)=>({label,scene:scenes[i]})).sort((a,b)=>{
-   const rank=s=>order.includes(s)?order.indexOf(s):order.length;return rank(a.scene)-rank(b.scene);
- });
- return oalaPathShell("4 / 4",html(cloudJourney?.oalaBenefitsTitle||"讓退休生活多一份安心"),`<p class="lead">${presentationText("oala.benefitsLead",present()["oala.benefitsLead"])}</p><div class="scenario-benefits">${cards.map(({label,scene})=>`<article class="scenario-benefit"><img class="oala-benefit-image" src="./assets/oala/${images[scene]||'benefits-lifestyle'}.jpeg" alt="" width="1067" height="800"><h2>${html(label)}</h2></article>`).join("")}</div><div class="button-row"><span></span><button class="button" data-action="oala-summary">一鍵客戶總結 →</button></div>`);
+ return labels.map((label,i)=>({label,scene:scenes[i],image:images[scenes[i]]||'benefits-lifestyle'}))
+ .sort((a,b)=>(order.indexOf(a.scene)<0?99:order.indexOf(a.scene))-(order.indexOf(b.scene)<0?99:order.indexOf(b.scene)));
+}
+function selectedOalaBenefits(){
+ const selected=Array.isArray(state.oala.selectedBenefits)?state.oala.selectedBenefits:[];
+ return oalaBenefitOptions().filter(v=>selected.includes(v.scene));
+}
+function renderOalaBenefits(){
+ const selected=selectedOalaBenefits().map(v=>v.scene);
+ return oalaPathShell("4 / 4",html(cloudJourney?.oalaBenefitsTitle||"讓退休生活多一份安心"),`<p class="lead">你希望退休生活有邊啲改變？可選多項，亦可直接繼續。</p><div class="scenario-benefits" role="group" aria-label="理想生活狀態">${oalaBenefitOptions().map(({label,scene,image})=>`<button type="button" class="scenario-benefit oala-benefit-choice" data-oala-benefit="${scene}" aria-pressed="${selected.includes(scene)}"><img class="oala-benefit-image" src="./assets/oala/${image}.jpeg" alt="" width="1067" height="800"><span>${html(label)} <b aria-hidden="true">${selected.includes(scene)?'✓':'＋'}</b></span></button>`).join("")}</div><div class="button-row"><span></span><button class="button" data-action="oala-summary">一鍵客戶總結 →</button></div>`);
 }
 function renderOala(){const o=state.oala;const p=present();return `<div class="journey-top"><button class="back-button" data-action="home">${icon('back')} 返回首頁</button></div><section class="content-page"><div class="eyebrow">${presentationText("oala.sectionLabel",p["oala.sectionLabel"])}</div><h1>長者生活津貼</h1><p class="lead">${presentationText("oala.explanation",p["oala.explanation"])}</p>${oalaNotes()}<div class="panel oala-limits"><h2>社署財務限額</h2><div class="oala-limit-grid">${[['單身',oalaData.single],['夫婦',oalaData.couple]].map(([title,limits])=>`<div><h3>${title}</h3><p>每月入息限額 <strong>${hkd(limits.incomeLimit)}</strong></p><p>資產限額 <strong>${hkd(limits.assetLimit)}</strong></p></div>`).join('')}<div><h3>每位合資格人士每月津貼</h3><strong>${hkd(oalaData.monthlyBenefit)}</strong></div></div><small>限額由 ${oalaData.effectiveDate} 起生效。</small></div><div class="panel oala-workspace"><div class="oala-input-columns"><div><h2>目前財務狀況</h2><div class="field-grid"><div class="field"><label for="oala-age">長者生活津貼分析年齡</label><input id="oala-age" data-oala="age" type="number" min="65" max="75" step="1" value="${html(o.age??65)}"><span class="field-hint">長者生活津貼年齡獨立於退休現金流年齡；此年金情境支援65至75歲。</span></div><div class="field full"><label for="oala-household">身份</label><select id="oala-household" data-oala="household"><option value="single" ${o.household==='single'?'selected':''}>單身人士</option><option value="couple" ${o.household==='couple'?'selected':''}>夫婦</option></select></div>${oalaField('currentAssets','目前可評估資產（HKD）',o.currentAssets)}${oalaField('currentMonthlyIncome','目前可評估每月入息（HKD）',o.currentMonthlyIncome)}</div><p>請排除豁免的家人或親友金錢援助；未用而累積的現金或儲蓄須計入資產。</p></div><div><h2>建議年金安排</h2><div class="field"><label for="oala-mode">安排方式</label><select id="oala-mode" data-mode><option value="manual" ${o.arrangementMode!=='ideal'?'selected':''}>手動輸入</option><option value="ideal" ${o.arrangementMode==='ideal'?'selected':''}>理想年金安排</option></select></div><div class="field-grid">${o.arrangementMode==='ideal'?renderIdeal():oalaField('proposedPremium','建議年金保費（HKD）',o.proposedPremium)}</div><p>按已選年齡、開始時間及保單年度，使用 EverBliss 現有計算。可先在退休現金流頁調整情境。</p><div id="oala-years">${renderOalaYears()}</div><div id="oala-selected">${renderOalaSelected()}</div></div></div><div id="oala-results">${renderOalaResults()}</div></div></section>`;}
 function renderHiddenComparison(){if(!appDefaults.showHongKongAnnuityComparison)return `<div class="journey-top"><button class="back-button" data-action="home">${icon("back")} 返回首頁</button></div><section class="content-page"><div class="alert">此比較頁目前未開放。</div></section>`;return `<section class="content-page"><h1>香港年金與優悅年金</h1><p class="lead">官方數據未完成核實，具體比較欄位顯示為未提供。</p></section>`;}
@@ -594,6 +601,14 @@ root.addEventListener("click",async event=>{
     if(response.status==="PUBLISHED"&&response.dataset){try{const refreshed=await fetch(officialEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"getAdminOfficialDataset",appId:"everbliss",session:authorizedAdminSession.session}),cache:"no-store"});const payload=await refreshed.json();if(refreshed.ok&&payload.success===true)adminDataset=payload.dataset;}catch{}adminDraft=createAdminDraft({datasetMeta:adminDataset?.datasetMeta});selectedAdminRecordId="";adminDraftError="";}
     else adminDraftError=response.status==="CONFLICT"?"Dataset 版本已更新；草稿保留，請重新載入 Official 資料後核對。":response.reason||response.validation?.errors?.join("；")||"發佈未完成。";
     render();return;
+  }
+  const benefit=event.target.closest("[data-oala-benefit]");
+  if(benefit){
+    const scene=Number(benefit.dataset.oalaBenefit);
+    if(!oalaBenefitOptions().some(v=>v.scene===scene))return;
+    const selected=selectedOalaBenefits().map(v=>v.scene);
+    state.oala.selectedBenefits=selected.includes(scene)?selected.filter(v=>v!==scene):[...selected,scene];
+    render();await persist();return;
   }
   const oalaMode=event.target.closest("[data-oala-mode]");
   if(oalaMode){

@@ -309,3 +309,19 @@
  .oala-path-inputs .field input,.oala-path-inputs .field select{min-height:42px}
 }
 .oala-path .button-row{position:static;background:none;padding:0}
+
+/* OALA customer summary and lifestyle selection */
+.oala-summary-comparison .oala-projection-cards .oala-before,
+.oala-summary-comparison .oala-projection-cards .oala-after{background:#eaf0ff;color:#294990}
+.oala-summary-timepoints .oala-timepoint-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.oala-summary-timepoints .oala-timepoint{padding:10px;gap:4px}
+.oala-summary-timepoints .oala-timepoint strong{font-size:clamp(14px,2vw,24px)}
+.oala-benefit-choice{display:block;width:100%;padding:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.oala-benefit-choice>span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 12px;font-weight:650}
+.oala-benefit-choice[aria-pressed=true]{border:2px solid #2563eb;background:#eaf0ff}
+.oala-benefit-choice:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.oala-benefit-tags{display:flex;flex-wrap:wrap;gap:8px}
+.oala-benefit-tags span{background:#eaf0ff;color:#294990;border-radius:10px;padding:8px 12px}
+@media(max-width:480px){
+ .oala-summary-timepoints .oala-timepoint-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

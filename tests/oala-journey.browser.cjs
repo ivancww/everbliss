@@ -67,8 +67,14 @@ async function run(browser,name,viewport){
  assert.equal(await page.locator('.oala-benefit-image').count(),4);
  if(name==='iPad')assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2),'04 fits iPad viewport');
  await page.waitForFunction(()=>[...document.querySelectorAll('.oala-benefit-image')].every(el=>el.complete&&el.naturalWidth===1067));
+ const choices=page.locator('[data-oala-benefit]');
+ await choices.nth(0).click();
+ await choices.nth(1).click();
+ assert.equal(await page.locator('[data-oala-benefit][aria-pressed=true]').count(),2);
  await page.locator('[data-action=oala-summary]').click();
  await page.getByRole('heading',{name:'長者生活津貼及每月收入總結'}).waitFor();
+ assert.equal(await page.locator('.oala-summary-benefits .oala-benefit-tags span').count(),2);
+ assert.equal(await page.locator('.oala-summary-timepoints .oala-timepoint small').count(),0);
  await page.locator('[data-oala-summary-year]').selectOption('2');
  await page.locator('[data-action=oala-toggle-year]').click();
  await page.locator('[data-oala-summary-year]').selectOption('3');
