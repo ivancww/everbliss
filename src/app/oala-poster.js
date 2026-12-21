@@ -1,7 +1,7 @@
 import {formatSummaryHkd} from './retirement-summary.js';
 
 // The customer image uses the same selected years and comparison as the page.
-export async function createOalaPoster({title, rows, phases, comparison, points}) {
+export async function createOalaPoster({title, rows, phases, comparison, points, benefits = []}) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
@@ -64,27 +64,36 @@ export async function createOalaPoster({title, rows, phases, comparison, points}
   const compareHeight = Math.max(...compareLines.map(([a,b]) => 24 + a.length * 25 + b.length * 31));
   comparison.forEach(([label,value], i) => {
     const x = margin + i * (half + gap);
-    card(x, y, half, compareHeight, i ? '#eaf0ff' : '#e8f3ef');
-    const used = text(label, x + 14, y + 27, half - 28, 19, 650, i ? '#294990' : '#235e50');
-    text(value, x + 14, y + 35 + used, half - 28, 25, 700, i ? '#294990' : '#235e50');
+    card(x, y, half, compareHeight, '#eaf0ff');
+    const used = text(label, x + 14, y + 27, half - 28, 19, 650, '#294990');
+    text(value, x + 14, y + 35 + used, half - 28, 25, 700, '#294990');
   });
   y += compareHeight + 22;
   const noteHeight = text('資產試算不計銀行利息及額外收入，長生津須視乎資格及審批。', margin, y, inner, 16, 400, '#536581');
   y += noteHeight + 16;
   text('累積年金領取效果', margin, y, inner, 22, 700, '#233556');
   y += 14;
-  for (const point of points) {
-    const label = point.age + '歲 · 第' + point.year + '保單年';
-    const detail = '保證 ' + formatSummaryHkd(point.guaranteed) + ' ＋ 額外 ' + formatSummaryHkd(point.extra);
-    const lines = wrap(detail, inner - 32, 16, 500).length;
-    const h = 76 + lines * 22;
-    card(margin, y, inner, h, '#edf3fb');
-    text(label, margin + 16, y + 25, inner - 32, 17, 600, '#28466e');
-    text(formatSummaryHkd(point.total), margin + 16, y + 55, inner - 32, 24, 700, '#28466e');
-    text(detail, margin + 16, y + 78, inner - 32, 16, 500, '#35465f');
-    y += h + gap;
+  const pointWidth = (inner - gap * 3) / 4;
+  const pointCards = points.map(point => ({
+    label: point.age + '歲 · 第' + point.year + '年',
+    amount: formatSummaryHkd(point.total)
+  }));
+  const pointHeight = Math.max(86, ...pointCards.map(point =>
+    20 + wrap(point.label, pointWidth - 20, 15, 600).length * 21 +
+    wrap(point.amount, pointWidth - 20, 19, 700).length * 25));
+  pointCards.forEach((point, i) => {
+    const x = margin + i * (pointWidth + gap);
+    card(x, y, pointWidth, pointHeight, '#edf3fb');
+    const used = text(point.label, x + 10, y + 22, pointWidth - 20, 15, 600, '#28466e');
+    text(point.amount, x + 10, y + 28 + used, pointWidth - 20, 19, 700, '#28466e');
+  });
+  y += pointHeight + 28;
+  if (benefits.length) {
+    text('希望擁有的退休生活', margin, y, inner, 22, 700, '#233556');
+    y += 18;
+    const used = text(benefits.join('　·　'), margin, y + 18, inner, 19, 600, '#294990');
+    y += used + 26;
   }
-  y += 16;
   text('規劃資料', margin, y, inner, 22, 700, '#233556');
   y += 16;
   for (let i = 0; i < rows.length; i += 2) {
