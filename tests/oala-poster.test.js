@@ -19,14 +19,17 @@ test('OALA PNG includes paired asset cards and each selected cumulative time poi
         extraMonthly:0,allowance:4000,annualTotal:120000}]}],
       comparison:[['現有資產','約 80 歲'],['現有資產＋年金','至 100 歲仍未耗盡']],
       points:[1,8,15,25].map(year=>({year,age:65+year,guaranteed:year*12000,extra:0,total:year*12000})),
-      rows:[['現有資產','HK$2,000,000']]
+      rows:[['現有資產','HK$2,000,000']], benefits:['保持生活質素']
     });
     assert.equal(blob.type,'image/png');
     const before=drawn.find(v=>v.value==='現有資產');
     const after=drawn.find(v=>v.value==='現有資產＋年金');
     assert.equal(before.y,after.y);
     assert.ok(before.x<after.x);
-    for (const year of [1,8,15,25]) assert.ok(drawn.some(v=>v.value===`${65+year}歲 · 第${year}保單年`));
+    for (const year of [1,8,15,25]) assert.ok(drawn.some(v=>v.value===`${65+year}歲 · 第${year}年`));
+    assert.ok(drawn.some(v=>v.value==='保持生活質素'));
+    const pointLabels=drawn.filter(v=>/歲 · 第/.test(v.value));
+    assert.ok(pointLabels.every(v=>v.y===pointLabels[0].y));
     assert.ok(rectangles.length>=8);
     assert.ok(canvas.height>0);
   } finally { globalThis.document=original; }
